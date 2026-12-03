@@ -11,13 +11,6 @@ test("home page loads", async ({ page }) => {
 });
 
 test.describe("sign in", () => {
-  // KNOWN BASELINE FAILURE: after sign-in the guard sees 500 on GET /cart and GET /auth/me (see PR body).
-  // Allowed only for this test so it stays green; remove once BUG-008 is fixed.
-  test.use({
-    allowServerErrors: [[/\/cart$/, /\/auth\/me$/], { option: true }],
-    allowConsoleErrors: [[/status of 500/], { option: true }],
-  });
-
   test("a registered user can sign in", async ({ page, request }) => {
     const res = await request.post("http://localhost:3001/auth/register", { data: user });
     expect(res.status()).toBe(201);
