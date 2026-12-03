@@ -40,7 +40,7 @@ function setup(favoriteIds: string[]) {
   );
   api.post.mockResolvedValue({});
   api.delete.mockResolvedValue({});
-  const Page = (Route as unknown as { component: () => JSX.Element }).component;
+  const Page = (Route as unknown as { component: () => React.ReactElement }).component;
   render(
     <QueryClientProvider client={queryClient}>
       <Page />
