@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code map</title>
+<style>/* The board: what interviewers see on the screen share. One step at a time, one question per step.
+   Tokens first (light, then dark); every color below is a token. The agent-lane colors are a
+   validated categorical set (blue, aqua, orange, violet, yellow), each lane also labeled in text. */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --surface-3: #eef0f3;
+  --line: #e3e6eb;
+  --line-strong: #cfd4db;
+  --text: #0f1419;
+  --text-2: #4a5361;
+  --text-3: #6b7482;
+  --accent: #2459d6;
+  --accent-soft: #e9effc;
+  --good: #0a7d24;
+  --good-mark: #0ca30c;
+  --good-soft: #e6f4ea;
+  --warn: #8a5a00;
+  --warn-mark: #fab219;
+  --warn-soft: #fdf3dc;
+  --serious-mark: #ec835a;
+  --bad: #b42323;
+  --bad-mark: #d03b3b;
+  --bad-soft: #fbe8e7;
+  --lane-lead: #2a78d6;
+  --lane-finding: #1baf7a;
+  --lane-fixing: #eb6834;
+  --lane-reviewing: #6250d6;
+  --lane-checking: #eda100;
+  --sev-critical: #d03b3b;
+  --sev-high: #ec835a;
+  --sev-medium: #fab219;
+  --sev-low: #a3abb6;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+  --radius: 12px;
+  --radius-s: 8px;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1013;
+    --surface: #16191e;
+    --surface-2: #1b1f25;
+    --surface-3: #232830;
+    --line: #2a3039;
+    --line-strong: #3a414c;
+    --text: #eef1f5;
+    --text-2: #b4bcc8;
+    --text-3: #8a93a1;
+    --accent: #7ea2ff;
+    --accent-soft: #1b2643;
+    --good: #5fd38a;
+    --good-mark: #0ca30c;
+    --good-soft: #10261a;
+    --warn: #f3c56b;
+    --warn-mark: #fab219;
+    --warn-soft: #2b2310;
+    --bad: #ff8f86;
+    --bad-mark: #e05252;
+    --bad-soft: #321615;
+    --lane-lead: #3987e5;
+    --lane-finding: #199e70;
+    --lane-fixing: #d95926;
+    --lane-reviewing: #9085e9;
+    --lane-checking: #c98500;
+    --sev-low: #6b7482;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1013; --surface: #16191e; --surface-2: #1b1f25; --surface-3: #232830; --line: #2a3039; --line-strong: #3a414c;
+  --text: #eef1f5; --text-2: #b4bcc8; --text-3: #8a93a1; --accent: #7ea2ff; --accent-soft: #1b2643;
+  --good: #5fd38a; --good-soft: #10261a; --warn: #f3c56b; --warn-soft: #2b2310; --bad: #ff8f86; --bad-mark: #e05252; --bad-soft: #321615;
+  --lane-lead: #3987e5; --lane-finding: #199e70; --lane-fixing: #d95926; --lane-reviewing: #9085e9; --lane-checking: #c98500;
+  --sev-low: #6b7482; --shadow: 0 1px 2px rgba(0, 0, 0, .4); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--sans); font-feature-settings: "tnum"; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; }
+.muted { color: var(--text-3); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---- Header: the session, the step rail, the clock ---------------------------------------- */
+.hdr { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.hdr-in { max-width: 1480px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hdr .live { width: 8px; height: 8px; border-radius: 50%; background: var(--good-mark); box-shadow: 0 0 0 3px var(--good-soft); flex: none; }
+.hdr .live.off { background: var(--bad-mark); box-shadow: 0 0 0 3px var(--bad-soft); }
+.hdr .live.replay { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.repo { font-weight: 650; font-size: 15px; white-space: nowrap; }
+.repo-sub { color: var(--text-3); font-size: 13px; white-space: nowrap; }
+.rail { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0; min-width: 0; }
+.rs { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; border: 1px solid transparent; background: none; cursor: pointer; white-space: nowrap; color: var(--text-3); font-size: 13.5px; }
+.rs:hover { background: var(--surface-2); }
+.rs:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rs .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--sans); border: 1.5px solid var(--line-strong); color: var(--text-3); background: var(--surface); flex: none; }
+.rs.done { color: var(--text-2); }
+.rs.done .dot { background: var(--good-mark); border-color: var(--good-mark); color: #fff; }
+.rs.current { color: var(--text); font-weight: 650; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.rs.current .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rs.viewing { outline: 2px dashed var(--accent); outline-offset: 1px; }
+.rs .lap { font: 600 11px/1 var(--sans); color: var(--accent); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; padding: 2px 6px; }
+.rs .t { font-weight: 400; color: var(--text-3); font-size: 12px; }
+.rs.over .t { color: var(--bad); }
+.conn { width: 18px; height: 1.5px; background: var(--line-strong); flex: none; position: relative; }
+.conn.gate::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--warn-mark); transform: translate(-50%, -50%) rotate(45deg); border-radius: 1px; }
+.clock { text-align: right; line-height: 1.1; white-space: nowrap; }
+.clock b { font: 650 22px/1 var(--sans); font-feature-settings: "tnum"; letter-spacing: -.01em; }
+.clock span { display: block; font-size: 12px; color: var(--text-3); margin-top: 3px; }
+.clock.over b { color: var(--bad); }
+
+/* ---- Page ------------------------------------------------------------------------------------ */
+.page { max-width: 1480px; margin: 0 auto; padding: 20px 24px 96px; display: grid; gap: 16px; }
+.banner { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.banner-t { flex: 1; min-width: 320px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.banner h1 { font-size: 26px; line-height: 1.2; margin: 4px 0 4px; letter-spacing: -.015em; font-weight: 700; }
+.banner p { margin: 0; color: var(--text-2); max-width: 820px; }
+.preview-note { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-left: 8px; vertical-align: 3px; }
+.preview-note button { border: none; background: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 0; }
+.tabs { display: inline-flex; background: var(--surface-3); border-radius: 10px; padding: 3px; gap: 2px; }
+.tab { border: none; background: none; padding: 6px 14px; border-radius: 8px; font-size: 14px; color: var(--text-2); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tab .c { font-size: 12px; color: var(--text-3); font-feature-settings: "tnum"; }
+.tab .c.hot { color: var(--warn); font-weight: 600; }
+
+.next { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; box-shadow: var(--shadow); }
+.next .lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+.next .what { flex: 1; min-width: 0; }
+.next.you { border-color: color-mix(in srgb, var(--warn-mark) 55%, var(--line)); background: linear-gradient(90deg, var(--warn-soft), var(--surface) 55%); }
+.next.you .lbl { color: var(--warn); }
+.gate-ic { width: 10px; height: 10px; background: var(--warn-mark); transform: rotate(45deg); border-radius: 2px; flex: none; }
+
+/* ---- KPI tiles -------------------------------------------------------------------------------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); min-height: 98px; display: flex; flex-direction: column; gap: 2px; }
+.kpi .l { font-size: 13px; color: var(--text-2); font-weight: 500; }
+.kpi .v { font: 700 30px/1.15 var(--sans); font-feature-settings: "tnum"; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 8px; }
+.kpi .v small { font-size: 15px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
+.kpi .s { font-size: 12.5px; color: var(--text-3); margin-top: auto; }
+.kpi .bar { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 8px; }
+.kpi .bar i { display: block; height: 100%; background: var(--good-mark); border-radius: 999px; }
+.kpi.good .v { color: var(--good); }
+.kpi.bad .v { color: var(--bad); }
+.kpi.warn .v { color: var(--warn); }
+
+/* ---- Panels ------------------------------------------------------------------------------------ */
+.grid { display: grid; gap: 16px; align-content: start; align-items: start; }
+.g-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.g-1-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.g-3-2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+@media (max-width: 1100px) { .g-2-1, .g-1-1, .g-3-2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
+.card-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.card-h h2 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: -.005em; }
+.card-h .sub { font-size: 13px; color: var(--text-3); }
+.card-h .r { margin-left: auto; font-size: 13px; color: var(--text-3); }
+.empty { color: var(--text-3); font-size: 14px; padding: 18px 4px; text-align: center; }
+
+/* Status pills: icon + label, never color alone. */
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--surface-3); color: var(--text-2); line-height: 18px; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.acc { background: var(--accent-soft); color: var(--accent); }
+.pill svg { flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: var(--surface-3); color: var(--text-2); white-space: nowrap; line-height: 18px; }
+.id { font: 600 12.5px/1 var(--mono); color: var(--text); white-space: nowrap; }
+.sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.sev i { width: 8px; height: 8px; border-radius: 2px; background: var(--sev-low); flex: none; }
+.sev.critical i { background: var(--sev-critical); }
+.sev.high i { background: var(--sev-high); }
+.sev.medium i { background: var(--sev-medium); }
+.sev.unrated i { background: transparent; border: 1px dashed var(--text-3); }
+
+/* ---- Checks: baseline and before/after -------------------------------------------------------- */
+.checks { display: grid; gap: 2px; }
+.ck { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.ck:last-child { border-bottom: none; }
+.ck .nm { font-weight: 550; }
+.ck .dt { color: var(--text-3); font-size: 13px; text-align: right; }
+.ba { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ba th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; padding: 0 10px 8px; }
+.ba td { padding: 10px; border-top: 1px solid var(--line); vertical-align: middle; }
+.ba td.nm { font-weight: 550; }
+.ba .cell { display: flex; align-items: center; gap: 8px; }
+.ba .cell .dt { color: var(--text-3); font-size: 13px; }
+.ba tr.better td.now { background: color-mix(in srgb, var(--good-soft) 60%, transparent); }
+.ba tr.worse td.now { background: color-mix(in srgb, var(--bad-soft) 70%, transparent); }
+
+/* ---- Q&A (ground rules) ----------------------------------------------------------------------- */
+.qa { display: grid; gap: 8px; }
+.qa-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.qa-r:last-child { border-bottom: none; }
+.qa-r .a { font-weight: 600; text-align: right; max-width: 260px; }
+.qa-r.open .a { color: var(--warn); }
+
+/* ---- Severity bar (one whole, split into parts) ----------------------------------------------- */
+.segbar { display: flex; gap: 2px; height: 28px; border-radius: 6px; overflow: hidden; }
+.segbar span { display: flex; align-items: center; padding: 0 8px; font: 600 12.5px/1 var(--sans); color: #fff; white-space: nowrap; overflow: hidden; min-width: 0; border-radius: 4px; }
+.segbar .critical { background: var(--sev-critical); }
+.segbar .high { background: var(--sev-high); color: #1a1a19; }
+.segbar .medium { background: var(--sev-medium); color: #1a1a19; }
+.segbar .low { background: var(--sev-low); color: #1a1a19; }
+.segbar .unrated { background: var(--surface-3); color: var(--text-2); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--text-2); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; }
+
+/* ---- Ranked list with the stop line ----------------------------------------------------------- */
+.rank { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rank th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; padding: 0 8px 8px; white-space: nowrap; }
+.rank td { padding: 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.rank td.n { color: var(--text-3); font-feature-settings: "tnum"; width: 28px; }
+.rank td.sym { color: var(--text); }
+.rank tr.below td { color: var(--text-3); }
+.rank tr.below td.sym { color: var(--text-3); }
+.rank tr.stop-row td { padding: 0; border: none; }
+.stopline { display: flex; align-items: center; gap: 10px; margin: 10px 0; color: var(--bad); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.stopline::before, .stopline::after { content: ""; flex: 1; border-top: 2px dashed color-mix(in srgb, var(--bad-mark) 70%, transparent); }
+.waits { color: var(--text-3); font-size: 12.5px; white-space: nowrap; }
+
+/* ---- The assembly line ------------------------------------------------------------------------- */
+.fixline { display: grid; grid-template-columns: minmax(140px, .85fr) 16px minmax(240px, 1.5fr) 16px minmax(180px, 1.05fr) 16px minmax(180px, 1.05fr) 16px minmax(120px, .7fr) 16px minmax(140px, .8fr); align-items: stretch; }
+@media (max-width: 1100px) { .fixline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .fixline .arrow { display: none; } }
+.st { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; }
+.st-h { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+.st-h .nm { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14.5px; }
+.st-h .nm .ct { margin-left: auto; font: 700 20px/1 var(--sans); font-feature-settings: "tnum"; }
+.st-h .who { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+.st-b { padding: 10px; display: grid; gap: 8px; align-content: start; flex: 1; }
+.st.you { border-color: color-mix(in srgb, var(--warn-mark) 55%, var(--line)); }
+.st.you .st-h { background: linear-gradient(180deg, var(--warn-soft), transparent); border-top-left-radius: var(--radius); border-top-right-radius: var(--radius); }
+.lane-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.ld-fixing { background: var(--lane-fixing); }
+.ld-reviewing { background: var(--lane-reviewing); }
+.ld-checking { background: var(--lane-checking); }
+.ld-lead { background: var(--lane-lead); }
+.ld-finding { background: var(--lane-finding); }
+.ld-you { background: var(--warn-mark); transform: rotate(45deg) scale(.85); border-radius: 2px; }
+.arrow { display: grid; place-items: center; color: var(--line-strong); }
+.arrow svg { width: 16px; height: 16px; }
+
+.qchip { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; min-width: 0; }
+.qchip .sy { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.qchip.blocked { opacity: .75; }
+.more { font-size: 12.5px; color: var(--text-3); padding: 2px 4px; }
+
+.bay { border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; background: var(--surface); display: grid; gap: 7px; position: relative; }
+.bay::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--lane-fixing); }
+.bay.free { border-style: dashed; background: var(--surface-2); color: var(--text-3); text-align: center; font-size: 13px; padding: 16px 10px; }
+.bay.free::before { display: none; }
+.bay.slow { border-color: color-mix(in srgb, var(--warn-mark) 60%, var(--line)); }
+.bay-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bay-h .tm { margin-left: auto; font: 600 13px/1 var(--sans); font-feature-settings: "tnum"; color: var(--text-2); white-space: nowrap; }
+.bay.slow .tm { color: var(--warn); }
+.bay .sy { font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bay .doing { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.track .tk { height: 5px; border-radius: 3px; background: var(--surface-3); }
+.track .tk.done { background: var(--lane-fixing); }
+.track .tk.now { background: linear-gradient(90deg, var(--lane-fixing) 50%, var(--surface-3) 50%); background-size: 200% 100%; animation: tk 1.6s linear infinite; }
+.track .tk.skip { background: repeating-linear-gradient(45deg, var(--surface-3) 0 3px, transparent 3px 6px); }
+@keyframes tk { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .track .tk.now { animation: none; background: color-mix(in srgb, var(--lane-fixing) 55%, var(--surface-3)); } }
+.track-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); }
+.track-l b { color: var(--text); font-weight: 600; }
+
+.rv { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; display: grid; gap: 5px; position: relative; }
+.rv::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--lane-reviewing); }
+.rv-h { display: flex; align-items: center; gap: 8px; }
+.rv-h .tm { margin-left: auto; font-size: 12.5px; color: var(--text-2); font-feature-settings: "tnum"; }
+.verdicts { display: grid; gap: 4px; margin-top: 2px; }
+.vd { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+
+.pr { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; display: grid; gap: 6px; background: var(--surface); }
+.pr.hi { border-color: color-mix(in srgb, var(--bad-mark) 45%, var(--line)); }
+.pr-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr .sy { font-size: 13px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pr .why { font-size: 12px; color: var(--text-3); }
+.mut { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/18px var(--sans); padding: 0 7px; border-radius: 999px; font-feature-settings: "tnum"; }
+.mut.good { background: var(--good-soft); color: var(--good); }
+.mut.fair { background: var(--warn-soft); color: var(--warn); }
+.mut.weak { background: var(--bad-soft); color: var(--bad); }
+.mut.none { background: var(--surface-3); color: var(--text-3); }
+
+.big { font: 700 34px/1 var(--sans); font-feature-settings: "tnum"; letter-spacing: -.02em; }
+.prs { display: flex; flex-wrap: wrap; gap: 4px; }
+.prs .chip { font-family: var(--mono); }
+.cp { display: grid; gap: 6px; font-size: 13px; color: var(--text-2); }
+.cp-run { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; }
+.spin { width: 12px; height: 12px; border: 2px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+.returns { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); padding: 10px 4px 0; }
+.returns span { display: inline-flex; align-items: center; gap: 6px; }
+.returns svg { color: var(--text-3); }
+
+/* ---- Charts -------------------------------------------------------------------------------------- */
+.chart { width: 100%; display: block; overflow: visible; }
+.chart .axis { stroke: var(--line-strong); stroke-width: 1; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { fill: var(--text-3); font: 11px var(--sans); font-feature-settings: "tnum"; }
+.chart .series { fill: none; stroke: var(--lane-lead); stroke-width: 2; stroke-linejoin: round; }
+.chart .area { fill: color-mix(in srgb, var(--lane-lead) 12%, transparent); }
+.chart .cp-ok { fill: var(--good-mark); stroke: var(--surface); stroke-width: 2; }
+.chart .cp-bad { fill: var(--bad-mark); stroke: var(--surface); stroke-width: 2; }
+.chart .now-line { stroke: var(--text-3); stroke-dasharray: 3 3; }
+.chart .lbl { fill: var(--text-2); font: 600 12px var(--sans); }
+.chart .hit { fill: transparent; cursor: default; }
+.swim .lane-name { fill: var(--text-2); font: 600 12px var(--sans); }
+.swim .row-bg { fill: var(--surface-2); }
+.swim .bar { rx: 4; }
+.swim .bar.lead { fill: var(--lane-lead); }
+.swim .bar.finding { fill: var(--lane-finding); }
+.swim .bar.fixing { fill: var(--lane-fixing); }
+.swim .bar.reviewing { fill: var(--lane-reviewing); }
+.swim .bar.checking { fill: var(--lane-checking); }
+.swim .bar.rework { opacity: .7; }
+.swim .bar.running { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 2; }
+.swim .bar-t { fill: #fff; font: 600 10.5px var(--mono); pointer-events: none; }
+.swim .bar-t.dark { fill: #1a1a19; }
+.swim .step-band { fill: var(--surface-3); opacity: .5; }
+.swim .step-t { fill: var(--text-3); font: 11px var(--sans); }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--text); color: var(--surface); font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 8px; max-width: 320px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); opacity: 0; transform: translateY(4px); transition: opacity .08s, transform .08s; }
+.tip.on { opacity: 1; transform: none; }
+.tip b { font-weight: 650; }
+
+/* Meter (mutation score) with the 60/80 bands marked. */
+.meter { position: relative; height: 10px; border-radius: 999px; background: var(--surface-3); margin: 10px 0 6px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.meter i.good { background: var(--good-mark); }
+.meter i.fair { background: var(--warn-mark); }
+.meter i.weak { background: var(--bad-mark); }
+.meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--surface); outline: 1px solid var(--line-strong); }
+.meter-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-3); }
+
+/* Rows of a breakdown: label, bar, number. */
+.brk { display: grid; gap: 8px; }
+.brk-r { display: grid; grid-template-columns: 150px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: 13.5px; }
+.brk-r .b { height: 10px; border-radius: 4px; background: var(--surface-3); overflow: hidden; display: flex; gap: 2px; }
+.brk-r .b i { display: block; height: 100%; border-radius: 4px; }
+.brk-r .n { text-align: right; font-weight: 650; font-feature-settings: "tnum"; }
+.brk-r .lbl { color: var(--text-2); }
+
+/* Time per step vs its budget. */
+.tbars { display: grid; gap: 10px; }
+.tb { display: grid; grid-template-columns: 90px minmax(0, 1fr) 90px; gap: 10px; align-items: center; font-size: 13.5px; }
+.tb .b { position: relative; height: 12px; background: var(--surface-3); border-radius: 4px; }
+.tb .b i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--lane-lead); }
+.tb .b i.over { background: var(--serious-mark); }
+.tb .b u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-3); }
+.tb .n { text-align: right; color: var(--text-2); font-feature-settings: "tnum"; }
+
+/* ---- Agents (working now) ------------------------------------------------------------------------ */
+.agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ag { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; position: relative; background: var(--surface); }
+.ag::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--line-strong); }
+.ag.l-lead::before { background: var(--lane-lead); }
+.ag.l-finding::before { background: var(--lane-finding); }
+.ag.l-fixing::before { background: var(--lane-fixing); }
+.ag.l-reviewing::before { background: var(--lane-reviewing); }
+.ag.l-checking::before { background: var(--lane-checking); }
+.ag-h { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
+.ag-h .tm { margin-left: auto; font-weight: 500; font-size: 12.5px; color: var(--text-3); font-feature-settings: "tnum"; }
+.ag .lb { font-size: 13px; color: var(--text-2); }
+.ag .doing { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Bugs tab ---------------------------------------------------------------------------------- */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.fb { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.fb[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.fb b { font-weight: 600; margin-left: 4px; font-feature-settings: "tnum"; }
+.bugs { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bugs th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; padding: 0 8px 8px; }
+.bugs td { padding: 9px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.bugs tr.open-row td { background: var(--surface-2); }
+.bugs tr.main-row { cursor: pointer; }
+.bugs tr.main-row:hover td { background: var(--surface-2); }
+.bugs .det td { border-top: none; padding: 0 8px 12px 44px; }
+.det-grid { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 14px; font-size: 13.5px; }
+.det-grid .k { color: var(--text-3); }
+.det-grid code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-3); padding: 1px 5px; border-radius: 4px; }
+
+/* ---- Code map --------------------------------------------------------------------------------- */
+.flows { display: grid; gap: 12px; }
+.flow { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.flow-h { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.flow-h .nm { font-weight: 650; }
+.flow-h .ds { color: var(--text-3); font-size: 13px; }
+.hops { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 2px; }
+.hop { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 128px; max-width: 200px; background: var(--surface-2); display: grid; gap: 2px; flex: none; }
+.hop.hit { border-color: color-mix(in srgb, var(--bad-mark) 50%, var(--line)); background: color-mix(in srgb, var(--bad-soft) 55%, var(--surface)); }
+.hop.fixed { border-color: color-mix(in srgb, var(--good-mark) 50%, var(--line)); background: color-mix(in srgb, var(--good-soft) 60%, var(--surface)); }
+.hop .ly { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
+.hop .hn { font-size: 13px; font-weight: 600; }
+.hop .hf { font: 11.5px var(--mono); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hop .pins { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.hop-sep { width: 22px; flex: none; display: grid; place-items: center; color: var(--line-strong); }
+.pin { font: 600 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; background: var(--bad-soft); color: var(--bad); }
+.pin.done { background: var(--good-soft); color: var(--good); }
+.pin.prog { background: var(--accent-soft); color: var(--accent); }
+.areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.area { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
+.area-h { display: flex; align-items: center; gap: 8px; }
+.area-h .nm { font-weight: 650; }
+.area-h .pill { margin-left: auto; }
+.area .pth { font: 12px var(--mono); color: var(--text-3); }
+.area .ds { font-size: 13px; color: var(--text-2); }
+.area .rk { font-size: 12.5px; color: var(--warn); }
+
+/* ---- Feed (newest finds) ---------------------------------------------------------------------- */
+.feed { display: grid; gap: 0; }
+.fd { display: grid; grid-template-columns: 70px 90px minmax(0, 1fr) auto; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 13.5px; align-items: center; }
+.fd:first-child { border-top: none; }
+.fd .sy { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Replay bar --------------------------------------------------------------------------------- */
+.replay { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.replay-in { max-width: 1480px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 14px; }
+.replay .tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.rb { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.rb[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.scrub { flex: 1; position: relative; height: 36px; }
+.scrub input { width: 100%; position: absolute; top: 4px; left: 0; margin: 0; accent-color: var(--accent); }
+.scrub .marks { position: absolute; left: 0; right: 0; top: 22px; height: 14px; font-size: 10.5px; color: var(--text-3); }
+.scrub .marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.replay .at { font: 600 14px/1 var(--sans); font-feature-settings: "tnum"; white-space: nowrap; min-width: 64px; text-align: right; }
+
+@media (max-width: 1400px) { .repo-sub { display: none; } }
+@media (max-width: 1320px) { .rs:not(.current) .t { display: none; } .rail { gap: 0; } .conn { width: 12px; } }
+@media (max-width: 900px) {
+  .hdr-in { flex-wrap: wrap; padding: 10px 16px; }
+  .rail { order: 3; flex-basis: 100%; overflow-x: auto; justify-content: flex-start; }
+  .page { padding: 16px 16px 96px; }
+  .rs .t { display: none; }
+}
+
+/* ---- Presenter (only you see it) ----------------------------------------------------------------- */
+.pz-mark { font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pz-links { display: flex; gap: 8px; }
+.pz-links a { font-size: 13px; border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 8px; color: var(--text-2); }
+.pz-links a:hover { text-decoration: none; background: var(--surface-2); }
+.pz-tp { display: grid; gap: 14px; }
+.pz-tp-h { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.pz-say { font-size: 22px; line-height: 1.5; margin: 0; letter-spacing: -.005em; color: var(--text); max-width: 62ch; }
+.pz-say.said { color: var(--text-3); }
+.pz-say .fill, .pz-up .fill, .pz-a .fill, .pz-close .fill { background: var(--accent-soft); color: var(--accent); padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.pz-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rb.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.rb kbd, .pz-keys kbd { font: 11px var(--mono); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .8; }
+.pz-keys { font-size: 12.5px; margin-left: auto; }
+.pz-lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.pz-next { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.pz-up { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; border: 1px solid transparent; background: none; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text-2); }
+.pz-up:hover { background: var(--surface-2); border-color: var(--line); }
+.pz-up .pz-upt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pz-close { border-top: 1px solid var(--line); padding-top: 12px; }
+.pz-close p { margin: 4px 0 0; color: var(--text-2); font-size: 14.5px; }
+.pz-nums { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--text-2); padding: 10px 2px 0; border-top: 1px solid var(--line); margin-top: 14px; }
+.pz-num b { color: var(--text); font-weight: 700; font-feature-settings: "tnum"; }
+.pz-cues { display: grid; gap: 8px; }
+.pz-cue { display: grid; gap: 6px; font-size: 14px; line-height: 1.45; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--text-2); }
+.pz-cue .pill { justify-self: start; }
+.pz-cue.newest { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); color: var(--text); font-size: 15px; }
+.pz-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.pz-list li::marker { color: var(--text-3); }
+.pz-qa { display: grid; gap: 6px; max-height: 560px; overflow: auto; padding-right: 4px; }
+.pz-qa details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.pz-qa summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 9px 12px; font-size: 14px; font-weight: 600; }
+.pz-qa summary::-webkit-details-marker { display: none; }
+.pz-qa summary span:first-child { flex: 1; }
+.pz-qa details[open] summary { border-bottom: 1px solid var(--line); }
+.pz-a { padding: 4px 12px 10px; font-size: 14px; color: var(--text-2); }
+.pz-a p { margin: 8px 0 0; }
+.pz-sayit { color: var(--text) !important; background: var(--surface-2); padding: 8px 10px; border-radius: 8px; }
+.pz-find { width: 100%; border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--text); margin-bottom: 10px; }
+.pz-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+.pz-fl { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; min-width: 130px; max-width: 200px; flex: 1; background: var(--surface-2); position: relative; }
+.pz-fl.k-agent { border-color: color-mix(in srgb, var(--lane-reviewing) 40%, var(--line)); }
+.pz-fl.k-you { border-color: color-mix(in srgb, var(--warn-mark) 60%, var(--line)); background: var(--warn-soft); }
+.pz-fl.on { box-shadow: 0 0 0 2px var(--accent); }
+.pz-fl .nm { font-weight: 650; font-size: 13.5px; }
+.pz-fl .by { font-size: 12px; color: var(--text-3); }
+.pz-fl .wt { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.pz-par { display: grid; gap: 6px; flex: 1; min-width: 140px; }
+.pz-arr { display: grid; place-items: center; color: var(--line-strong); }
+.pz-rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+.pz-rules li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.pz-rules li:last-child { border-bottom: none; }
+.pz-coach textarea { width: 100%; border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--text); resize: vertical; }
+.pz-coach .row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.pz-ans { display: grid; gap: 10px; margin-top: 12px; }
+.pz-ans .q { font-weight: 600; margin: 0; font-size: 14px; }
+.pz-ans .a { margin: 4px 0 0; font-size: 14px; color: var(--text-2); }
+.pz-always { display: flex; flex-wrap: wrap; gap: 8px; }
+.pz-always span { font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--text-2); }
+.pz-stuck { font-size: 14px; color: var(--text-2); margin: 0; }
+
+/* ---- v1.4: agent bays, next-up strip, verified list, forecast, zoomable map ---------------------- */
+.fixline { grid-template-columns: minmax(240px, 1.45fr) 16px minmax(190px, 1.1fr) 16px minmax(200px, 1.15fr) 16px minmax(170px, 1fr) 16px minmax(190px, 1.05fr); }
+/* The narrow layout has to be restated after the rule above, or that rule wins: below 1100px the
+   arrows are hidden, and the five stations would land in the first five tracks (240, 16, 190, 16,
+   200), two of them 16px wide. Rehearsal 8, on a half-width window. */
+@media (max-width: 1100px) { .fixline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (max-width: 640px) { .fixline { grid-template-columns: minmax(0, 1fr); } }
+.st-h .ct small { font-size: 13px; font-weight: 500; color: var(--text-3); }
+.nextup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; box-shadow: var(--shadow); font-size: 13px; }
+.nextup .lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-right: 4px; }
+.nextup .qchip { display: inline-flex; padding: 3px 8px; }
+.nextup .qchip .sy { flex: none; font-size: 12px; }
+.nextup-r { margin-left: auto; }
+.rv .sy { font-size: 12.5px; color: var(--text-2); }
+.rv.ck-bay::before { background: var(--lane-checking); }
+.pr.first { border-color: color-mix(in srgb, var(--warn-mark) 70%, var(--line)); background: var(--warn-soft); }
+.pr-f { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; }
+.vrow { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); gap: 6px; align-items: center; font-size: 12.5px; color: var(--good); padding: 3px 0; border-bottom: 1px solid var(--line); }
+.vrow .sy { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vrow .id { font-size: 12px; }
+.ck-parts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-weight: 400; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chart .forecast { stroke: var(--lane-lead); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .forecast-end { fill: var(--surface); stroke: var(--lane-lead); stroke-width: 2; }
+.chart .target { stroke: var(--text-3); stroke-dasharray: 2 4; stroke-width: 1; }
+.rb.theme { font-size: 12.5px; padding: 4px 10px; }
+.crumbs { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 4px 0 10px; flex-wrap: wrap; }
+.crumbs span { color: var(--text-3); }
+.maplink { border: none; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: inherit; margin-right: 10px; }
+.maplink:hover { text-decoration: underline; }
+.mapdoes { margin: 0 0 12px; color: var(--text-2); max-width: 80ch; }
+.mapdoes .rk, .part .rk { color: var(--warn); font-size: 13px; }
+.mapside { display: flex; gap: 40px; margin-bottom: 14px; font-size: 14px; }
+.parts { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; row-gap: 12px; }
+.part { flex: 1; min-width: 210px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 14px; display: grid; gap: 6px; align-content: start; cursor: pointer; }
+.part:hover, .room:hover, .maprow:hover { border-color: var(--accent); background: var(--accent-soft); }
+.part:focus-visible, .room:focus-visible, .maprow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.part-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.part .nm { font-weight: 650; font-size: 15px; }
+.part .pth { font: 12px var(--mono); color: var(--text-3); }
+.part .ds { font-size: 13.5px; color: var(--text-2); }
+.part-f { display: flex; gap: 6px; flex-wrap: wrap; }
+.part .uses { font-size: 12px; color: var(--text-3); }
+.part-arrow { width: 28px; display: grid; place-items: center; color: var(--line-strong); }
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.room { text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 10px 12px; display: grid; gap: 3px; cursor: pointer; align-content: start; }
+.room.hit { border-color: color-mix(in srgb, var(--bad-mark) 45%, var(--line)); }
+.room .hn { font-weight: 650; font-size: 14px; }
+.room .ds { font-size: 13px; color: var(--text-2); }
+.room .hf { font: 11.5px var(--mono); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-f { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.maprows { display: grid; gap: 6px; margin-top: 6px; }
+.maprow { display: grid; gap: 1px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 7px 10px; cursor: pointer; font-size: 13.5px; }
+
+/* ---- Presenter v2: bullets by topic, one tab of reference at a time ----------------------------- */
+.pz-prog { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-3); margin-bottom: 10px; }
+.pz-track { display: grid; gap: 14px; }
+.pz-topic h3 { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.pz-topic.done h3 { color: var(--text-3); }
+.pz-topic ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.pz-topic li { position: relative; padding: 7px 10px 7px 26px; border-radius: 8px; font-size: 16px; line-height: 1.5; cursor: pointer; border: 1px solid transparent; }
+.pz-topic li::before { content: ""; position: absolute; left: 9px; top: 15px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--text-3); }
+.pz-topic li:hover { background: var(--surface-2); }
+.pz-topic li:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pz-topic li.next { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.pz-topic li.next::before { background: var(--accent); border-color: var(--accent); }
+.pz-topic li.said { color: var(--text-3); font-size: 14.5px; }
+.pz-topic li.said::before { background: var(--good-mark); border-color: var(--good-mark); }
+.pz-topic li .fill { background: var(--accent-soft); color: var(--accent); padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.pz-ref { display: none; }
+.pz-ref.on { display: block; }
+.pz-side { position: sticky; top: 84px; }
+
+/* ---- v1.4.1: checks as a list, nothing spills between stations ------------------------------------- */
+.st { overflow: hidden; }
+.st-b { grid-template-columns: minmax(0, 1fr); }
+.rv-h, .bay-h { flex-wrap: wrap; min-width: 0; }
+.vd { flex-wrap: wrap; }
+.crow { display: grid; grid-template-columns: 14px auto auto minmax(0, 1fr); gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-3); padding: 3px 0; border-bottom: 1px solid var(--line); }
+.crow.on { color: var(--lane-checking); }
+.crow .sy { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crow .id { font-size: 12px; }
+.spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--lane-checking) 30%, transparent); border-top-color: var(--lane-checking); animation: spin .9s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; border-color: var(--lane-checking); } }
+.st-b .pill { max-width: 100%; white-space: normal; height: auto; text-align: left; }
+a.fb-link { text-decoration: none; margin-left: auto; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+
+/* ---- v1.4.4: a journey row scrolls inside its card ------------------------------------------------
+   .flows had no column template, so its one implicit column grew to the widest journey's stations
+   (min-content of a row of flex: none hops) and every row ran out of the Code map card, under the
+   Baseline panel beside it (rehearsal 9: the sign-in journey had six stations). */
+.flows { grid-template-columns: minmax(0, 1fr); }
+.flow { min-width: 0; }
+</style>
+<style>/* The code map page. Tokens and the shared pieces (cards, pills, chips, rooms) come from board.css. */
+.mapsearch { flex: 1; max-width: 420px; margin-left: auto; }
+.mapsearch input { width: 100%; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 8px; padding: 7px 12px; font: 14px var(--sans); }
+.mapsearch input:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--surface); }
+.seg { display: inline-flex; gap: 0; }
+.seg .rb { border-radius: 0; margin-left: -1px; }
+.seg .rb:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.seg .rb:last-child { border-radius: 0 8px 8px 0; }
+a.rb { text-decoration: none; color: var(--text); display: inline-block; }
+#lede { color: var(--text-2); max-width: 86ch; margin: 6px 0 0; }
+.mapfoot { color: var(--text-3); font-size: 12.5px; margin: 4px 2px 0; max-width: 100ch; }
+body.plain .dev-only { display: none !important; }
+
+/* Parts and rooms */
+.part.hit { border-color: color-mix(in srgb, var(--bad-mark) 45%, var(--line)); }
+.part .uses { line-height: 1.5; }
+.part .uses i { font-style: normal; color: var(--text-3); }
+.grp { margin-top: 16px; }
+.grp-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.grp-h .muted, .grp summary .muted { font-size: 12.5px; }
+.grp summary { cursor: pointer; margin-bottom: 8px; }
+.room { position: relative; }
+.room-k { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.room.k-screen .room-k { color: var(--lane-lead); }
+.room.k-endpoints .room-k, .room.k-requests .room-k, .room.k-middleware .room-k { color: var(--lane-reviewing); }
+.room.k-data .room-k { color: var(--lane-finding); }
+.room.touched { box-shadow: inset 3px 0 0 var(--accent); }
+.room .ds { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.chip.ok { color: var(--good); background: var(--good-soft); }
+.chip.no { color: var(--warn); background: var(--warn-soft); }
+.chip.tc { color: var(--accent); background: var(--accent-soft); font-family: var(--mono); }
+button.chip-b { border: none; cursor: pointer; font: inherit; font-size: 12px; }
+button.chip-b:hover { background: var(--accent-soft); color: var(--accent); }
+button.chip-b.t { opacity: .75; }
+.pin.lead { background: var(--surface-3); color: var(--text-3); }
+.maprow .hf { font: 11.5px var(--mono); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maprow b { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.maprow code, .req code, .reqs code { font: 12.5px var(--mono); }
+.maprow.warnrow { border-color: color-mix(in srgb, var(--warn-mark) 60%, var(--line)); background: var(--warn-soft); }
+.maprow:disabled, .hop:disabled { cursor: default; opacity: .8; }
+
+/* A file */
+.filemeta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text-3); margin: 0 0 14px; }
+.filemeta code { font: 12.5px var(--mono); color: var(--text-2); background: var(--surface-3); padding: 2px 7px; border-radius: 6px; }
+a.pill { text-decoration: none; }
+.sec { margin-top: 16px; }
+.sec .pz-lbl b { font-weight: 600; color: var(--text-2); margin-left: 4px; }
+.req { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-top: 1px solid var(--line); font-size: 13.5px; flex-wrap: wrap; }
+.req:first-of-type { border-top: none; }
+.req-r { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.req-r .maplink { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
+.mth { font: 700 10.5px/18px var(--mono); padding: 0 6px; border-radius: 4px; background: var(--surface-3); color: var(--text-2); min-width: 44px; text-align: center; display: inline-block; }
+.mth.m-get { background: var(--good-soft); color: var(--good); }
+.mth.m-post { background: var(--accent-soft); color: var(--accent); }
+.mth.m-put, .mth.m-patch { background: var(--warn-soft); color: var(--warn); }
+.mth.m-delete { background: var(--bad-soft); color: var(--bad); }
+
+/* Screens */
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.scr { text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 10px 12px; display: grid; gap: 3px; cursor: pointer; align-content: start; }
+.scr:hover { border-color: var(--accent); background: var(--accent-soft); }
+.scr.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.scr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scr-p { font: 12px var(--mono); color: var(--lane-lead); }
+.scr .hn { font-weight: 650; font-size: 14px; }
+.scr .ds { font-size: 12.5px; color: var(--text-2); }
+.lanes { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr); align-items: stretch; }
+@media (max-width: 1100px) { .lanes { grid-template-columns: 1fr; gap: 12px; } .lanes .arrow { display: none; } }
+.lane { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; overflow: hidden; }
+.lane-h { padding: 10px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 1px; }
+.lane-h b { font-size: 14px; }
+.lane-h span { font-size: 12px; color: var(--text-3); }
+.lane-b { padding: 10px; display: grid; gap: 6px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.lanes .arrow { display: grid; place-items: center; color: var(--line-strong); }
+
+/* Requests table */
+.tblwrap { overflow-x: auto; }
+.reqs { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.reqs th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-3); padding: 6px 8px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.reqs td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.reqs tr.bad td { background: var(--warn-soft); }
+
+/* Journeys and changes */
+.hops { display: flex; align-items: stretch; flex-wrap: wrap; row-gap: 10px; }
+.hop { flex: 1; min-width: 150px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 9px 11px; display: grid; gap: 3px; cursor: pointer; align-content: start; }
+.hop:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.hop.hit { border-color: color-mix(in srgb, var(--bad-mark) 45%, var(--line)); }
+.hop .hn { font-weight: 650; font-size: 13.5px; }
+.hop .hf { font: 11px var(--mono); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prrow { padding: 10px 2px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+.prrow:first-child { border-top: none; }
+.prrow-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
+.prrow-h .sy { color: var(--text-2); }
+.prrow .chip-b { display: inline-flex; align-items: center; gap: 4px; }
+</style>
+</head>
+<body class="plain">
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand"><span class="live" id="live" title="live"></span><span class="repo" id="repo">…</span><span class="repo-sub" id="repo-sub">code map</span></div>
+    <label class="mapsearch"><span class="sr">Search the map</span><input id="q" type="search" placeholder="Search files, screens, requests…  ( / )" autocomplete="off" spellcheck="false"></label>
+    <div class="seg" role="group" aria-label="Wording">
+      <button class="rb" id="mode-plain" type="button" aria-pressed="true" data-tip="Plain English names for every part and file">Plain</button>
+      <button class="rb" id="mode-dev" type="button" aria-pressed="false" data-tip="File paths, exports and line numbers">Developer</button>
+    </div>
+    <button class="rb theme" id="theme" type="button">Dark</button>
+    <a class="rb" id="export" href="/map/export" data-tip="Download this map as one HTML file that opens anywhere">Export</a>
+    <a class="rb" id="toboard" href="/board">Board</a>
+  </div>
+</header>
+<main class="page">
+  <div class="banner">
+    <div class="banner-t">
+      <div class="eyebrow" id="eyebrow">Code map</div>
+      <h1 id="title">How the code fits together</h1>
+      <p id="lede"></p>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Map views"></nav>
+  </div>
+  <div id="view" class="grid"></div>
+  <p class="mapfoot" id="foot"></p>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>window.__MAP__ = {"graph":{"version":1,"repo":"interview-built-by-a-clanker","head":"9be562ad7234208b6aade5a57a44f9f987493639","at":"2026-12-03T20:16:54.129Z","packages":[{"name":"@acme/shared","dir":"packages/shared"},{"name":"@acme/api","dir":"apps/api"},{"name":"@acme/web","dir":"apps/web"},{"name":"agentic-personas-storefront","dir":""}],"files":[{"p":"apps/api/src/cors.test.ts","pkg":"apps/api","lines":35,"exports":[],"imports":["apps/api/src/cors.ts"],"ext":["@fastify/cors","fastify","vitest"],"test":true,"server":true,"kind":"test","tests":[]},{"p":"apps/api/src/cors.ts","pkg":"apps/api","lines":6,"exports":[{"n":"corsOptions","l":1}],"imports":[],"ext":[],"test":false,"server":false,"kind":"code","tests":["apps/api/src/cors.test.ts"]},{"p":"apps/api/src/db.price-filter.test.ts","pkg":"apps/api","lines":36,"exports":[],"imports":["apps/api/src/db.ts"],"ext":["vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/api/src/db.ts","pkg":"apps/api","lines":486,"exports":[{"n":"personas","l":12},{"n":"cartItems","l":15},{"n":"favorites","l":16},{"n":"db","l":325}],"imports":["packages/shared/src/index.ts"],"ext":[],"test":false,"server":false,"kind":"code","tests":["apps/api/src/db.price-filter.test.ts","apps/api/src/routes/auth.password.test.ts","apps/api/src/routes/checkout.test.ts"]},{"p":"apps/api/src/index.ts","pkg":"apps/api","lines":31,"exports":[],"imports":["apps/api/src/cors.ts","apps/api/src/routes/auth.ts","apps/api/src/routes/cart.ts","apps/api/src/routes/checkout.ts","apps/api/src/routes/favorites.ts","apps/api/src/routes/personas.ts"],"ext":["@fastify/cors","@fastify/jwt","fastify"],"test":false,"server":true,"kind":"endpoints","tests":[]},{"p":"apps/api/src/middleware/auth.test.ts","pkg":"apps/api","lines":70,"exports":[],"imports":["apps/api/src/routes/auth.ts","apps/api/src/routes/cart.ts","apps/api/src/routes/favorites.ts"],"ext":["@fastify/jwt","fastify","vitest"],"test":true,"server":true,"kind":"test","tests":[]},{"p":"apps/api/src/middleware/auth.ts","pkg":"apps/api","lines":18,"exports":[{"n":"authenticate","l":2},{"n":"registerAuthHook","l":14}],"imports":[],"ext":["fastify"],"test":false,"server":true,"kind":"middleware","tests":["apps/api/src/middleware/auth.test.ts"]},{"p":"apps/api/src/routes/auth.login.test.ts","pkg":"apps/api","lines":42,"exports":[],"imports":["apps/api/src/routes/auth.ts","packages/shared/src/index.ts"],"ext":["@fastify/jwt","fastify","vitest"],"test":true,"server":true,"kind":"test","tests":[]},{"p":"apps/api/src/routes/auth.password.test.ts","pkg":"apps/api","lines":53,"exports":[],"imports":["apps/api/src/db.ts","apps/api/src/routes/auth.ts"],"ext":["@fastify/jwt","fastify","vitest"],"test":true,"server":true,"kind":"test","tests":[]},{"p":"apps/api/src/routes/auth.ts","pkg":"apps/api","lines":87,"exports":[{"n":"authRoutes","l":20}],"imports":["apps/api/src/db.ts","apps/api/src/middleware/auth.ts","packages/shared/src/index.ts"],"ext":["fastify"],"test":false,"server":true,"kind":"endpoints","tests":["apps/api/src/middleware/auth.test.ts","apps/api/src/routes/auth.login.test.ts","apps/api/src/routes/auth.password.test.ts","apps/api/src/routes/cart.ownership.test.ts","apps/api/src/routes/checkout.test.ts"]},{"p":"apps/api/src/routes/cart.ownership.test.ts","pkg":"apps/api","lines":80,"exports":[],"imports":["apps/api/src/routes/auth.ts","apps/api/src/routes/cart.ts"],"ext":["@fastify/jwt","fastify","vitest"],"test":true,"server":true,"kind":"test","tests":[]},{"p":"apps/api/src/routes/cart.ts","pkg":"apps/api","lines":87,"exports":[{"n":"cartRoutes","l":26}],"imports":["apps/api/src/db.ts","apps/api/src/middleware/auth.ts","packages/shared/src/index.ts"],"ext":["fastify"],"test":false,"server":true,"kind":"endpoints","tests":["apps/api/src/middleware/auth.test.ts","apps/api/src/routes/cart.ownership.test.ts","apps/api/src/routes/checkout.test.ts"]},{"p":"apps/api/src/routes/checkout.test.ts","pkg":"apps/api","lines":68,"exports":[],"imports":["apps/api/src/db.ts","apps/api/src/routes/auth.ts","apps/api/src/routes/cart.ts","apps/api/src/routes/checkout.ts"],"ext":["@fastify/jwt","fastify","vitest"],"test":true,"server":true,"kind":"test","tests":[]},{"p":"apps/api/src/routes/checkout.ts","pkg":"apps/api","lines":56,"exports":[{"n":"checkoutRoutes","l":4}],"imports":["apps/api/src/db.ts","apps/api/src/middleware/auth.ts","packages/shared/src/index.ts"],"ext":["fastify"],"test":false,"server":true,"kind":"endpoints","tests":["apps/api/src/routes/checkout.test.ts"]},{"p":"apps/api/src/routes/favorites.ts","pkg":"apps/api","lines":53,"exports":[{"n":"favoriteRoutes","l":4}],"imports":["apps/api/src/db.ts","apps/api/src/middleware/auth.ts","packages/shared/src/index.ts"],"ext":["fastify"],"test":false,"server":true,"kind":"endpoints","tests":["apps/api/src/middleware/auth.test.ts"]},{"p":"apps/api/src/routes/personas.ts","pkg":"apps/api","lines":27,"exports":[{"n":"personaRoutes","l":2}],"imports":["apps/api/src/db.ts"],"ext":["fastify"],"test":false,"server":true,"kind":"endpoints","tests":[]},{"p":"apps/web/src/components/CartItem.rapidplus.test.tsx","pkg":"apps/web","lines":100,"exports":[],"imports":["apps/web/src/lib/queryClient.ts","apps/web/src/routes/cart.tsx"],"ext":["@tanstack/react-query","@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/components/CartItem.test.tsx","pkg":"apps/web","lines":49,"exports":[],"imports":["apps/web/src/components/CartItem.tsx","packages/shared/src/index.ts"],"ext":["@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/components/CartItem.tsx","pkg":"apps/web","lines":74,"exports":[{"n":"CartItem","l":9}],"imports":["packages/shared/src/index.ts"],"ext":["@tanstack/react-router"],"test":false,"server":false,"kind":"component","tests":["apps/web/src/components/CartItem.test.tsx"]},{"p":"apps/web/src/components/FilterPanel.tsx","pkg":"apps/web","lines":98,"exports":[{"n":"FilterPanel","l":26}],"imports":[],"ext":[],"test":false,"server":false,"kind":"component","tests":[]},{"p":"apps/web/src/components/PersonaCard.test.tsx","pkg":"apps/web","lines":41,"exports":[],"imports":["apps/web/src/components/PersonaCard.tsx","packages/shared/src/index.ts"],"ext":["@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/components/PersonaCard.tsx","pkg":"apps/web","lines":70,"exports":[{"n":"PersonaCard","l":9}],"imports":["apps/web/src/components/StarRating.tsx","packages/shared/src/index.ts"],"ext":["@tanstack/react-router"],"test":false,"server":false,"kind":"component","tests":["apps/web/src/components/PersonaCard.test.tsx"]},{"p":"apps/web/src/components/SearchBar.tsx","pkg":"apps/web","lines":62,"exports":[{"n":"SearchBar","l":6}],"imports":[],"ext":["react"],"test":false,"server":false,"kind":"component","tests":[]},{"p":"apps/web/src/components/StarRating.tsx","pkg":"apps/web","lines":44,"exports":[{"n":"StarRating","l":4}],"imports":[],"ext":[],"test":false,"server":false,"kind":"component","tests":[]},{"p":"apps/web/src/favoritesCache.test.tsx","pkg":"apps/web","lines":78,"exports":[],"imports":["apps/web/src/routes/favorites.tsx","apps/web/src/routes/personas/$personaId.tsx"],"ext":["@tanstack/react-query","@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/lib/api.test.ts","pkg":"apps/web","lines":85,"exports":[],"imports":["apps/web/src/lib/api.ts"],"ext":["vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/lib/api.ts","pkg":"apps/web","lines":85,"exports":[{"n":"api","l":64}],"imports":[],"ext":[],"test":false,"server":false,"kind":"logic","tests":["apps/web/src/lib/api.test.ts","apps/web/src/routes/__root.cartbadge.test.tsx"]},{"p":"apps/web/src/lib/auth.cache.test.tsx","pkg":"apps/web","lines":83,"exports":[],"imports":["apps/web/src/lib/auth.tsx","apps/web/src/lib/queryClient.ts","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@testing-library/react","react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/lib/auth.logout.test.tsx","pkg":"apps/web","lines":33,"exports":[],"imports":["apps/web/src/lib/auth.tsx","packages/shared/src/index.ts"],"ext":["@testing-library/react","react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/lib/auth.tsx","pkg":"apps/web","lines":76,"exports":[{"n":"AuthProvider","l":21},{"n":"useAuth","l":69}],"imports":["apps/web/src/lib/api.ts","apps/web/src/lib/queryClient.ts","packages/shared/src/index.ts"],"ext":["react"],"test":false,"server":false,"kind":"requests","tests":["apps/web/src/lib/auth.cache.test.tsx","apps/web/src/lib/auth.logout.test.tsx","apps/web/src/routes/index.browse.test.tsx"]},{"p":"apps/web/src/lib/queryClient.ts","pkg":"apps/web","lines":12,"exports":[{"n":"queryClient","l":1}],"imports":[],"ext":["@tanstack/react-query"],"test":false,"server":false,"kind":"logic","tests":["apps/web/src/components/CartItem.rapidplus.test.tsx","apps/web/src/lib/auth.cache.test.tsx","apps/web/src/personaFavorite.test.tsx"]},{"p":"apps/web/src/main.tsx","pkg":"apps/web","lines":31,"exports":[],"imports":["apps/web/src/lib/auth.tsx","apps/web/src/lib/queryClient.ts","apps/web/src/routeTree.gen.ts"],"ext":["@tanstack/react-query","@tanstack/react-router","react","react-dom"],"test":false,"server":false,"kind":"component","tests":[]},{"p":"apps/web/src/personaFavorite.test.tsx","pkg":"apps/web","lines":84,"exports":[],"imports":["apps/web/src/lib/queryClient.ts","apps/web/src/routes/personas/$personaId.tsx"],"ext":["@tanstack/react-query","@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/routeTree.gen.ts","pkg":"apps/web","lines":190,"exports":[{"n":"FileRoutesByFullPath","l":55},{"n":"FileRoutesByTo","l":65},{"n":"FileRoutesById","l":74},{"n":"FileRouteTypes","l":84},{"n":"RootRouteChildren","l":114},{"n":"routeTree","l":187}],"imports":["apps/web/src/routes/__root.tsx","apps/web/src/routes/cart.tsx","apps/web/src/routes/checkout.tsx","apps/web/src/routes/favorites.tsx","apps/web/src/routes/index.tsx","apps/web/src/routes/login.tsx","apps/web/src/routes/personas/$personaId.tsx","apps/web/src/routes/register.tsx"],"ext":[],"test":false,"server":false,"kind":"code","tests":["apps/web/src/routes/index.browse.test.tsx"]},{"p":"apps/web/src/routes/__root.cartbadge.test.tsx","pkg":"apps/web","lines":50,"exports":[],"imports":["apps/web/src/lib/api.ts","apps/web/src/routes/__root.tsx"],"ext":["@tanstack/react-query","@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/routes/__root.tsx","pkg":"apps/web","lines":121,"exports":[{"n":"Route","l":5}],"imports":["apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@tanstack/react-router"],"test":false,"server":false,"kind":"endpoints","tests":["apps/web/src/routes/__root.cartbadge.test.tsx"]},{"p":"apps/web/src/routes/cart.tsx","pkg":"apps/web","lines":137,"exports":[{"n":"Route","l":7}],"imports":["apps/web/src/components/CartItem.tsx","apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","apps/web/src/lib/queryClient.ts","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@tanstack/react-router"],"test":false,"server":false,"kind":"endpoints","tests":["apps/web/src/components/CartItem.rapidplus.test.tsx"]},{"p":"apps/web/src/routes/checkout.tsx","pkg":"apps/web","lines":188,"exports":[{"n":"Route","l":7}],"imports":["apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","apps/web/src/lib/queryClient.ts","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@tanstack/react-router","react"],"test":false,"server":false,"kind":"endpoints","tests":[]},{"p":"apps/web/src/routes/favorites.tsx","pkg":"apps/web","lines":107,"exports":[{"n":"Route","l":7}],"imports":["apps/web/src/components/PersonaCard.tsx","apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","apps/web/src/lib/queryClient.ts","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@tanstack/react-router"],"test":false,"server":false,"kind":"endpoints","tests":["apps/web/src/favoritesCache.test.tsx"]},{"p":"apps/web/src/routes/index.browse.test.tsx","pkg":"apps/web","lines":38,"exports":[],"imports":["apps/web/src/lib/auth.tsx","apps/web/src/routeTree.gen.ts"],"ext":["@tanstack/react-query","@tanstack/react-router","@testing-library/react","vitest"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"apps/web/src/routes/index.tsx","pkg":"apps/web","lines":131,"exports":[{"n":"SearchParams","l":7},{"n":"Route","l":16}],"imports":["apps/web/src/components/FilterPanel.tsx","apps/web/src/components/PersonaCard.tsx","apps/web/src/components/SearchBar.tsx","apps/web/src/lib/api.ts","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@tanstack/react-router"],"test":false,"server":false,"kind":"endpoints","tests":[]},{"p":"apps/web/src/routes/login.tsx","pkg":"apps/web","lines":110,"exports":[{"n":"Route","l":5}],"imports":["apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","packages/shared/src/index.ts"],"ext":["@tanstack/react-router","react"],"test":false,"server":false,"kind":"endpoints","tests":[]},{"p":"apps/web/src/routes/personas/$personaId.tsx","pkg":"apps/web","lines":208,"exports":[{"n":"Route","l":7}],"imports":["apps/web/src/components/StarRating.tsx","apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","apps/web/src/lib/queryClient.ts","packages/shared/src/index.ts"],"ext":["@tanstack/react-query","@tanstack/react-router"],"test":false,"server":false,"kind":"endpoints","tests":["apps/web/src/favoritesCache.test.tsx","apps/web/src/personaFavorite.test.tsx"]},{"p":"apps/web/src/routes/register.tsx","pkg":"apps/web","lines":132,"exports":[{"n":"Route","l":5}],"imports":["apps/web/src/lib/api.ts","apps/web/src/lib/auth.tsx","packages/shared/src/index.ts"],"ext":["@tanstack/react-router","react"],"test":false,"server":false,"kind":"endpoints","tests":[]},{"p":"apps/web/vite.config.ts","pkg":"apps/web","lines":18,"exports":[],"imports":[],"ext":["@tailwindcss/vite","@tanstack/router-plugin","@vitejs/plugin-react","path","vite"],"test":false,"server":false,"kind":"config","tests":[]},{"p":"e2e/fixtures.ts","pkg":"","lines":31,"exports":[{"n":"test","l":9}],"imports":[],"ext":["@playwright/test"],"test":true,"server":false,"kind":"test","tests":["e2e/fixtures.ts"]},{"p":"e2e/smoke.spec.ts","pkg":"","lines":26,"exports":[],"imports":["e2e/fixtures.ts"],"ext":[],"test":true,"server":false,"kind":"test","tests":[]},{"p":"packages/shared/src/index.ts","pkg":"packages/shared","lines":36,"exports":[],"imports":["packages/shared/src/schemas/auth.ts","packages/shared/src/schemas/cart.ts","packages/shared/src/schemas/order.ts","packages/shared/src/schemas/persona.ts"],"ext":[],"test":false,"server":false,"kind":"logic","tests":["apps/api/src/routes/auth.login.test.ts","apps/web/src/components/CartItem.test.tsx","apps/web/src/components/PersonaCard.test.tsx","apps/web/src/lib/auth.cache.test.tsx","apps/web/src/lib/auth.logout.test.tsx"]},{"p":"packages/shared/src/schemas/auth.test.ts","pkg":"packages/shared","lines":27,"exports":[],"imports":["packages/shared/src/schemas/auth.ts"],"ext":["fast-check","vitest","zod"],"test":true,"server":false,"kind":"test","tests":[]},{"p":"packages/shared/src/schemas/auth.ts","pkg":"packages/shared","lines":30,"exports":[{"n":"registerSchema","l":1},{"n":"RegisterInput","l":7},{"n":"loginSchema","l":9},{"n":"LoginInput","l":14},{"n":"userSchema","l":16},{"n":"User","l":22},{"n":"AuthResponse","l":24}],"imports":[],"ext":["zod"],"test":false,"server":false,"kind":"logic","tests":["packages/shared/src/schemas/auth.test.ts"]},{"p":"packages/shared/src/schemas/cart.ts","pkg":"packages/shared","lines":30,"exports":[{"n":"cartItemSchema","l":2},{"n":"CartItem","l":9},{"n":"addToCartSchema","l":11},{"n":"AddToCartInput","l":16},{"n":"updateCartItemSchema","l":18},{"n":"UpdateCartItemInput","l":22},{"n":"Cart","l":24}],"imports":["packages/shared/src/schemas/persona.ts"],"ext":["zod"],"test":false,"server":false,"kind":"logic","tests":[]},{"p":"packages/shared/src/schemas/order.ts","pkg":"packages/shared","lines":22,"exports":[{"n":"checkoutSchema","l":2},{"n":"CheckoutInput","l":7},{"n":"orderSchema","l":9},{"n":"Order","l":19}],"imports":["packages/shared/src/schemas/cart.ts"],"ext":["zod"],"test":false,"server":false,"kind":"logic","tests":[]},{"p":"packages/shared/src/schemas/persona.ts","pkg":"packages/shared","lines":55,"exports":[{"n":"PersonaSpecialty","l":1},{"n":"PersonaTier","l":10},{"n":"personaSchema","l":16},{"n":"Persona","l":37},{"n":"personaFilterSchema","l":39},{"n":"PersonaFilter","l":52}],"imports":[],"ext":["zod"],"test":false,"server":false,"kind":"logic","tests":[]},{"p":"playwright.config.ts","pkg":"","lines":36,"exports":[],"imports":[],"ext":["@playwright/test"],"test":false,"server":false,"kind":"config","tests":[]},{"p":"stryker.config.mjs","pkg":"","lines":16,"exports":[],"imports":[],"ext":["@stryker-mutator/api"],"test":false,"server":false,"kind":"config","tests":[]},{"p":"vitest.config.ts","pkg":"","lines":16,"exports":[],"imports":[],"ext":["path","vitest"],"test":false,"server":false,"kind":"config","tests":[]}],"endpoints":[{"m":"GET","path":"/health","file":"apps/api/src/index.ts","line":22},{"m":"POST","path":"/auth/register","file":"apps/api/src/routes/auth.ts","line":23},{"m":"POST","path":"/auth/login","file":"apps/api/src/routes/auth.ts","line":52},{"m":"GET","path":"/auth/me","file":"apps/api/src/routes/auth.ts","line":74},{"m":"GET","path":"/cart","file":"apps/api/src/routes/cart.ts","line":31},{"m":"POST","path":"/cart","file":"apps/api/src/routes/cart.ts","line":36},{"m":"POST","path":"/checkout","file":"apps/api/src/routes/checkout.ts","line":9},{"m":"GET","path":"/favorites","file":"apps/api/src/routes/favorites.ts","line":9},{"m":"POST","path":"/favorites","file":"apps/api/src/routes/favorites.ts","line":24},{"m":"GET","path":"/personas","file":"apps/api/src/routes/personas.ts","line":5}],"calls":[{"m":"GET","path":"/auth/me","file":"apps/web/src/lib/auth.tsx","line":36,"ep":3,"fn":"AuthProvider","users":["apps/web/src/main.tsx"],"via":[]},{"m":"GET","path":"/cart","file":"apps/web/src/routes/__root.tsx","line":17,"ep":4,"fn":"Route","users":[],"via":[]},{"m":"GET","path":"/cart","file":"apps/web/src/routes/cart.tsx","line":19,"ep":4,"fn":"Route","users":[],"via":[]},{"m":"PUT","path":"/cart/:p","file":"apps/web/src/routes/cart.tsx","line":25,"ep":null,"fn":"Route","users":[],"via":[]},{"m":"DELETE","path":"/cart/:p","file":"apps/web/src/routes/cart.tsx","line":32,"ep":null,"fn":"Route","users":[],"via":[]},{"m":"GET","path":"/cart","file":"apps/web/src/routes/checkout.tsx","line":22,"ep":4,"fn":"Route","users":[],"via":[]},{"m":"POST","path":"/checkout","file":"apps/web/src/routes/checkout.tsx","line":27,"ep":6,"fn":"Route","users":[],"via":[]},{"m":"GET","path":"/favorites","file":"apps/web/src/routes/favorites.tsx","line":18,"ep":7,"fn":"Route","users":[],"via":[]},{"m":"DELETE","path":"/favorites/:p","file":"apps/web/src/routes/favorites.tsx","line":24,"ep":null,"fn":"Route","users":[],"via":[]},{"m":"GET","path":"/personas","file":"apps/web/src/routes/index.tsx","line":46,"ep":9,"fn":"Route","users":[],"via":[]},{"m":"POST","path":"/auth/login","file":"apps/web/src/routes/login.tsx","line":25,"ep":2,"fn":"Route","users":[],"via":[]},{"m":"GET","path":"/personas/:p","file":"apps/web/src/routes/personas/$personaId.tsx","line":19,"ep":null,"fn":"Route","users":[],"via":[]},{"m":"GET","path":"/favorites","file":"apps/web/src/routes/personas/$personaId.tsx","line":24,"ep":7,"fn":"Route","users":[],"via":[]},{"m":"POST","path":"/cart","file":"apps/web/src/routes/personas/$personaId.tsx","line":32,"ep":5,"fn":"Route","users":[],"via":[]},{"m":"DELETE","path":"/favorites/:p","file":"apps/web/src/routes/personas/$personaId.tsx","line":41,"ep":null,"fn":"Route","users":[],"via":[]},{"m":"POST","path":"/favorites","file":"apps/web/src/routes/personas/$personaId.tsx","line":42,"ep":8,"fn":"Route","users":[],"via":[]},{"m":"POST","path":"/auth/register","file":"apps/web/src/routes/register.tsx","line":26,"ep":1,"fn":"Route","users":[],"via":[]}],"screens":[],"stats":{"files":56,"code":32,"tests":20,"untested":13,"endpoints":10,"calls":17,"unmatched":5,"uncalled":1,"screens":0,"ms":49,"blind":false},"touched":{"apps/web/src/favoritesCache.test.tsx":[{"pr":22,"state":"MERGED","bug":"BUG-022","title":"fix: favorites query key cached two shapes (BUG-022)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/22","add":77,"del":0}],"apps/web/src/routes/personas/$personaId.tsx":[{"pr":22,"state":"MERGED","bug":"BUG-022","title":"fix: favorites query key cached two shapes (BUG-022)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/22","add":2,"del":4},{"pr":9,"state":"MERGED","bug":"BUG-021","title":"fix: favorite heart toggle inverted (BUG-021)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/9","add":1,"del":1}],"apps/web/src/components/CartItem.rapidplus.test.tsx":[{"pr":21,"state":"MERGED","bug":"BUG-036","title":"fix: cart plus clicked twice quickly saves 2 not 3 (BUG-036)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/21","add":99,"del":0}],"apps/web/src/components/CartItem.tsx":[{"pr":21,"state":"MERGED","bug":"BUG-036","title":"fix: cart plus clicked twice quickly saves 2 not 3 (BUG-036)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/21","add":5,"del":3},{"pr":13,"state":"MERGED","bug":"BUG-016","title":"fix: cart minus button has no floor at 1 (BUG-016)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/13","add":1,"del":0}],"apps/web/src/routes/cart.tsx":[{"pr":21,"state":"MERGED","bug":"BUG-036","title":"fix: cart plus clicked twice quickly saves 2 not 3 (BUG-036)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/21","add":4,"del":3}],".github/workflows/ci.yml":[{"pr":20,"state":"MERGED","bug":"BUG-035","title":"ci: bump Node to 24 (BUG-035)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/20","add":2,"del":2},{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":32,"del":0}],"apps/api/src/routes/checkout.test.ts":[{"pr":19,"state":"MERGED","bug":"BUG-009","title":"fix: checkout never clears the cart (BUG-009)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/19","add":67,"del":0}],"apps/api/src/routes/checkout.ts":[{"pr":19,"state":"MERGED","bug":"BUG-009","title":"fix: checkout never clears the cart (BUG-009)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/19","add":1,"del":0}],"apps/web/src/lib/auth.cache.test.tsx":[{"pr":18,"state":"MERGED","bug":"BUG-025","title":"fix: sign out keeps previous user's cart and favorites cached (BUG-025)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/18","add":82,"del":0}],"apps/web/src/lib/auth.tsx":[{"pr":18,"state":"MERGED","bug":"BUG-025","title":"fix: sign out keeps previous user's cart and favorites cached (BUG-025)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/18","add":3,"del":0},{"pr":6,"state":"MERGED","bug":"BUG-012","title":"fix: sign out leaves token in localStorage (BUG-012)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/6","add":1,"del":0}],"apps/api/src/routes/cart.ownership.test.ts":[{"pr":17,"state":"MERGED","bug":"BUG-004","title":"fix: cart DELETE ignores ownership (BUG-004)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/17","add":79,"del":0}],"apps/api/src/routes/cart.ts":[{"pr":17,"state":"MERGED","bug":"BUG-004","title":"fix: cart DELETE ignores ownership (BUG-004)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/17","add":1,"del":1}],"apps/web/src/lib/api.test.ts":[{"pr":16,"state":"MERGED","bug":"BUG-034","title":"fix: remove from cart and unfavorite fail with empty JSON body (BUG-034)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/16","add":28,"del":0},{"pr":11,"state":"MERGED","bug":"BUG-026","title":"fix: validation errors show [object Object] in web forms (BUG-026)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/11","add":56,"del":0}],"apps/web/src/lib/api.ts":[{"pr":16,"state":"MERGED","bug":"BUG-034","title":"fix: remove from cart and unfavorite fail with empty JSON body (BUG-034)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/16","add":2,"del":1},{"pr":11,"state":"MERGED","bug":"BUG-026","title":"fix: validation errors show [object Object] in web forms (BUG-026)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/11","add":22,"del":4}],"apps/api/src/db.price-filter.test.ts":[{"pr":15,"state":"MERGED","bug":"BUG-010","title":"fix: min-price filter keeps cheaper personas (BUG-010)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/15","add":35,"del":0}],"apps/api/src/db.ts":[{"pr":15,"state":"MERGED","bug":"BUG-010","title":"fix: min-price filter keeps cheaper personas (BUG-010)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/15","add":1,"del":1}],"apps/api/src/routes/auth.login.test.ts":[{"pr":14,"state":"MERGED","bug":"BUG-013","title":"fix: login response omits username (BUG-013)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/14","add":41,"del":0}],"apps/api/src/routes/auth.ts":[{"pr":14,"state":"MERGED","bug":"BUG-013","title":"fix: login response omits username (BUG-013)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/14","add":2,"del":2},{"pr":4,"state":"MERGED","bug":"BUG-014","title":"fix: colliding passwords both log in, unsalted 32-bit hash (BUG-014)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/4","add":14,"del":10}],"apps/web/src/components/CartItem.test.tsx":[{"pr":13,"state":"MERGED","bug":"BUG-016","title":"fix: cart minus button has no floor at 1 (BUG-016)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/13","add":48,"del":0}],"apps/web/src/routes/index.browse.test.tsx":[{"pr":12,"state":"MERGED","bug":"BUG-023","title":"fix: browse results ignore filter changes (BUG-023)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/12","add":37,"del":0}],"apps/web/src/routes/index.tsx":[{"pr":12,"state":"MERGED","bug":"BUG-023","title":"fix: browse results ignore filter changes (BUG-023)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/12","add":1,"del":1},{"pr":3,"state":"MERGED","bug":"BUG-001","title":"fix: web typecheck TS4023, export SearchParams (BUG-001)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/3","add":1,"del":1}],"apps/web/src/routes/__root.cartbadge.test.tsx":[{"pr":10,"state":"MERGED","bug":"BUG-024","title":"fix: cart badge never updates after cart changes (BUG-024)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/10","add":49,"del":0}],"apps/web/src/routes/__root.tsx":[{"pr":10,"state":"MERGED","bug":"BUG-024","title":"fix: cart badge never updates after cart changes (BUG-024)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/10","add":1,"del":1}],"apps/web/src/personaFavorite.test.tsx":[{"pr":9,"state":"MERGED","bug":"BUG-021","title":"fix: favorite heart toggle inverted (BUG-021)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/9","add":83,"del":0}],"apps/web/src/components/PersonaCard.test.tsx":[{"pr":8,"state":"MERGED","bug":"BUG-011","title":"fix: persona card shows price times 100 (BUG-011)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/8","add":40,"del":0}],"apps/web/src/components/PersonaCard.tsx":[{"pr":8,"state":"MERGED","bug":"BUG-011","title":"fix: persona card shows price times 100 (BUG-011)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/8","add":1,"del":1}],"apps/api/src/cors.test.ts":[{"pr":7,"state":"MERGED","bug":"BUG-002","title":"fix: CORS preflight rejects DELETE (BUG-002)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/7","add":34,"del":0}],"apps/api/src/cors.ts":[{"pr":7,"state":"MERGED","bug":"BUG-002","title":"fix: CORS preflight rejects DELETE (BUG-002)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/7","add":5,"del":0}],"apps/api/src/index.ts":[{"pr":7,"state":"MERGED","bug":"BUG-002","title":"fix: CORS preflight rejects DELETE (BUG-002)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/7","add":2,"del":5}],"apps/web/src/lib/auth.logout.test.tsx":[{"pr":6,"state":"MERGED","bug":"BUG-012","title":"fix: sign out leaves token in localStorage (BUG-012)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/6","add":32,"del":0}],"apps/api/src/middleware/auth.test.ts":[{"pr":5,"state":"MERGED","bug":"BUG-008","title":"fix: auth middleware never verified JWT, so cart/favorites/me 500 (BUG-008)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/5","add":69,"del":0}],"apps/api/src/middleware/auth.ts":[{"pr":5,"state":"MERGED","bug":"BUG-008","title":"fix: auth middleware never verified JWT, so cart/favorites/me 500 (BUG-008)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/5","add":17,"del":22}],"e2e/smoke.spec.ts":[{"pr":5,"state":"MERGED","bug":"BUG-008","title":"fix: auth middleware never verified JWT, so cart/favorites/me 500 (BUG-008)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/5","add":0,"del":7},{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":32,"del":0}],"apps/api/src/routes/auth.password.test.ts":[{"pr":4,"state":"MERGED","bug":"BUG-014","title":"fix: colliding passwords both log in, unsalted 32-bit hash (BUG-014)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/4","add":52,"del":0}],".gitignore":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":5,"del":0}],"apps/web/package.json":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":5,"del":2}],"e2e/fixtures.ts":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":30,"del":0}],"package.json":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":8,"del":2}],"packages/shared/package.json":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":3,"del":1}],"packages/shared/src/schemas/auth.test.ts":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":26,"del":0}],"packages/shared/tsconfig.json":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":2,"del":1}],"playwright.config.ts":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":35,"del":0}],"pnpm-lock.yaml":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":1960,"del":0}],"stryker.config.mjs":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":15,"del":0}],"vitest.config.ts":[{"pr":1,"state":"MERGED","bug":null,"title":"chore: test infrastructure (Playwright, vitest, fast-check, Stryker, CI)","url":"https://github.com/patch321/interview-built-by-a-clanker/pull/1","add":15,"del":0}]}},"state":{"repo":"interview-built-by-a-clanker","now":"2026-12-03T20:16:57.312Z","map":{"ready":true,"areas":[{"id":"web","name":"Web app","path":"apps/web","does":"The storefront people use: browse and filter personas, favorite them, fill a cart and check out.","match":["web","web/auth"],"risk":"Money on screen and cached data: prices shown times 100, the heart toggle is reversed, and cache keys mix up favorites and stale search results.","files":["src/routes/index.tsx: the browse page with search, filters and sort kept in the URL","src/routes/personas/$personaId.tsx: one persona's page, with Add to cart and the heart button","src/routes/cart.tsx: the cart page, change quantity or remove a line","src/routes/checkout.tsx: the checkout form and the order confirmation","src/routes/favorites.tsx: the list of the user's favorite personas","src/routes/login.tsx: the sign-in form","src/routes/register.tsx: the sign-up form","src/routes/__root.tsx: the top bar with the cart count and the sign-out button","src/lib/api.ts: every call to the server, adds the sign-in token","src/lib/auth.tsx: keeps who is signed in, signs in and out","src/lib/queryClient.ts: how long fetched data is kept before it is fetched again","src/components/PersonaCard.tsx: the card for one persona in a list, with its price","src/components/CartItem.tsx: one cart line with plus, minus and remove","src/components/StarRating.tsx: draws the star rating"],"bugs":[{"id":"BUG-012","sev":"critical","symptom":"Sign out clears React state but leaves the token in localStorage, so a reload signs the user back in","belowLine":false,"state":"verified"},{"id":"BUG-025","sev":"critical","symptom":"Sign out doesn't clear the query cache, so the next user sees the previous user's cart and favorites for up to 60s","belowLine":false,"state":"verified"},{"id":"BUG-034","sev":"high","symptom":"Remove from cart and unfavorite still fail after CORS allows DELETE: the client sends `Content-Type: application/json` with no body and Fastify answers 400 FST_ERR_CTP_EMPTY_JSON_BODY","belowLine":false,"state":"verified"},{"id":"BUG-011","sev":"high","symptom":"Persona cards show the price times 100 ($4999.00 for a $49.99 persona)","belowLine":false,"state":"verified"},{"id":"BUG-023","sev":"high","symptom":"Browse query key is [\"personas\"] with no search params, so changing search, filters or sort within the 60s stale time shows the old results","belowLine":false,"state":"verified"},{"id":"BUG-021","sev":"high","symptom":"Heart toggle on the persona page is inverted: when not favorited it sends DELETE, when favorited it sends POST","belowLine":false,"state":"verified"},{"id":"BUG-022","sev":"high","symptom":"Query key [\"favorites\"] caches two shapes (id array on the persona page, {favorites: Persona[]} on the favorites page), so visiting one then the other crashes `.includes` or shows an empty list","belowLine":false,"state":"verified"},{"id":"BUG-036","sev":"high","symptom":"Clicking plus twice quickly on a cart line saves 2 instead of 3: each click sends the absolute quantity from the last render, with no pending state or optimistic update","belowLine":false,"state":"verified"},{"id":"BUG-024","sev":"medium","symptom":"Cart badge never updates after add, remove, quantity change or checkout: it uses key [\"cart-count\"] and every mutation invalidates only [\"cart\"]","belowLine":false,"state":"verified"},{"id":"BUG-026","sev":"medium","symptom":"Validation errors come back as an object and the client puts it in Error.message, so forms can show \"[object Object]\"","belowLine":false,"state":"verified"},{"id":"BUG-016","sev":"medium","symptom":"Cart minus button has no floor at 1, so it sends quantity 0 and gets a 400","belowLine":false,"state":"verified"},{"id":"BUG-001","sev":"low","symptom":"Web typecheck fails (baseline): TS4023, route tree exports IndexRoute using an unexported `SearchParams`","belowLine":false,"state":"verified"},{"id":"BUG-031","sev":"low","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","belowLine":true,"state":"confirmed"},{"id":"BUG-027","sev":"low","symptom":"Browse page has no error branch: a failed request shows \"No personas found\"","belowLine":true,"state":"confirmed"},{"id":"BUG-032","sev":"low","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","belowLine":true,"state":"confirmed"},{"id":"BUG-029","sev":"low","symptom":"Persona page fetches /favorites with no `enabled` guard, so anonymous visitors fire an authed request","belowLine":true,"state":"confirmed"},{"id":"BUG-030","sev":"low","symptom":"Every StarRating uses the same SVG gradient id \"half\", so half-star fills on a page all take the first card's gradient","belowLine":true,"state":"confirmed"},{"id":"BUG-028","sev":"low","symptom":"AuthProvider never gates on isLoading, so a hard refresh on cart, checkout or favorites flashes \"Sign in to…\"","belowLine":true,"state":"confirmed"}],"status":{"key":"verified","text":"verified · 6 minor logged"}},{"id":"api","name":"API server","path":"apps/api","does":"Answers the web app: the persona catalogue, sign-up and sign-in, the cart, favorites and checkout.","match":["api","api/auth"],"risk":"Sign-in and ownership: the token check is switched off by default, any user can delete another user's cart line, and checkout never empties the cart.","files":["src/index.ts: starts the server, sets which sites and methods may call it, and the token secret","src/middleware/auth.ts: checks the sign-in token before a protected request","src/routes/auth.ts: sign-up, sign-in and who-am-I, plus password hashing","src/routes/personas.ts: the persona list with filters, and one persona","src/routes/cart.ts: read the cart, add, change quantity, remove, and the cart total","src/routes/favorites.ts: list, add and remove favorites","src/routes/checkout.ts: turns the cart into an order and works out the total"],"bugs":[],"status":{"key":"flagged","text":"flagged by the map, no bug filed"}},{"id":"shared","name":"Shared types and rules","path":"packages/shared","does":"The data shapes and input rules both the web app and the server use, read from a built copy.","match":["shared"],"risk":null,"files":["src/index.ts: re-exports every shape and rule","src/schemas/auth.ts: the rules for sign-up and sign-in, and the user shape","src/schemas/cart.ts: the rules for adding and changing cart quantities","src/schemas/order.ts: the checkout form rules and the order shape","src/schemas/persona.ts: the persona shape and the unused filter rules","package.json: points everyone at the built dist folder, not the source"],"bugs":[{"id":"BUG-017","sev":"low","symptom":"Cart quantity schemas have no upper bound","belowLine":true,"state":"confirmed"},{"id":"BUG-007","sev":"low","symptom":"Apps import @acme/shared from built dist/, so a source fix in shared does nothing until shared is rebuilt; `turbo dev` has no dependsOn and shared has no watch (stale-build trap)","belowLine":true,"state":"confirmed"}],"status":{"key":"minor","text":"2 minor logged"}},{"id":"db","name":"In-memory store","path":"apps/api/src","does":"Holds personas, users, carts, favorites and orders in memory; everything but the personas is lost on restart.","match":["db"],"risk":"The search filters live here, and the minimum-price filter keeps the cheaper personas instead of dropping them.","files":["db.ts: the 15 seeded personas, and every read and write for users, carts, favorites and orders"],"bugs":[{"id":"BUG-004","sev":"critical","symptom":"Any signed-in user can delete another user's cart line: DELETE /cart/:itemId checks existence but not ownership (PUT does check at cart.ts:64; ids are sequential cart-N)","belowLine":false,"state":"verified"},{"id":"BUG-014","sev":"critical","symptom":"Passwords use an unsalted 32-bit string hash, so different passwords collide (\"Aaaaaa\" and \"BBaaaa\" both log in)","belowLine":false,"state":"verified"},{"id":"BUG-008","sev":"high","symptom":"Auth middleware skips JWT verification unless ENFORCE_AUTH is set (nothing sets it), so request.user stays null and cart, favorites, checkout and /auth/me throw","belowLine":false,"state":"verified"},{"id":"BUG-002","sev":"high","symptom":"CORS allow-list has GET, POST, PUT, OPTIONS but no DELETE, so browser deletes (remove from cart, unfavorite) may fail preflight","belowLine":false,"state":"verified"},{"id":"BUG-009","sev":"high","symptom":"Checkout creates the order but never clears the cart (clearForUser has no caller), so a second checkout duplicates the order","belowLine":false,"state":"verified"},{"id":"BUG-033","sev":"high","symptom":"After the API restarts, a signed-in user's old token resolves to whoever registers next with the same reused id, so Alice's reload shows Bob's account and cart","belowLine":false,"state":"candidate"},{"id":"BUG-013","sev":"medium","symptom":"Login response omits username (register and the shared User type include it), so the header shows a blank name after login","belowLine":false,"state":"verified"},{"id":"BUG-010","sev":"medium","symptom":"Min-price filter keeps personas cheaper than the minimum (uses `\u003c=`)","belowLine":false,"state":"verified"},{"id":"BUG-020","sev":"medium","symptom":"Email lookup is case-sensitive and usernames aren't unique","belowLine":true,"state":"confirmed"},{"id":"BUG-015","sev":"medium","symptom":"JWT secret is hardcoded and tokens never expire","belowLine":true,"state":"confirmed"},{"id":"BUG-019","sev":"low","symptom":"Persona search parses the query string raw (personaFilterSchema is never applied), so minPrice=abc becomes NaN and returns nothing","belowLine":true,"state":"confirmed"},{"id":"BUG-018","sev":"low","symptom":"POST /favorites with no body throws (500 instead of 400)","belowLine":true,"state":"confirmed"},{"id":"BUG-003","sev":"","symptom":"Scan saw no endpoint for PUT /cart/:id","belowLine":false,"state":"closed"},{"id":"BUG-005","sev":"","symptom":"Scan saw no endpoint for DELETE /favorites/:id","belowLine":false,"state":"closed"},{"id":"BUG-006","sev":"","symptom":"Scan saw no endpoint for GET /personas/:id","belowLine":false,"state":"closed"}],"status":{"key":"verified","text":"verified · 4 minor logged"}}],"flow":["web","api","shared","db"],"hops":["calls the server with the sign-in token","checks the input against the shared rules","reads and writes the in-memory store"],"flows":[{"id":"sign-in","name":"Sign in and sign out","does":"a shopper signs in with email and password, the token is kept in the browser, and sign-out forgets it","steps":[{"layer":"page","label":"LoginPage submit","file":"apps/web/src/routes/login.tsx:25","bugs":[]},{"layer":"client","label":"api.post","file":"apps/web/src/lib/api.ts:50","bugs":[]},{"layer":"route","label":"POST /auth/login","file":"apps/api/src/routes/auth.ts:48","bugs":[{"id":"BUG-013","sev":"medium","symptom":"Login response omits username (register and the shared User type include it), so the header shows a blank name after login","belowLine":false,"state":"verified"},{"id":"BUG-015","sev":"medium","symptom":"JWT secret is hardcoded and tokens never expire","belowLine":true,"state":"confirmed"}]},{"layer":"shared","label":"loginSchema","file":"packages/shared/src/schemas/auth.ts:11","bugs":[]},{"layer":"db","label":"users.getByEmail","file":"apps/api/src/db.ts:397","bugs":[{"id":"BUG-020","sev":"medium","symptom":"Email lookup is case-sensitive and usernames aren't unique","belowLine":true,"state":"confirmed"}]},{"layer":"hook","label":"login stores the token","file":"apps/web/src/lib/auth.tsx:49","bugs":[{"id":"BUG-028","sev":"low","symptom":"AuthProvider never gates on isLoading, so a hard refresh on cart, checkout or favorites flashes \"Sign in to…\"","belowLine":true,"state":"confirmed"}]},{"layer":"hook","label":"logout","file":"apps/web/src/lib/auth.tsx:55","bugs":[{"id":"BUG-012","sev":"critical","symptom":"Sign out clears React state but leaves the token in localStorage, so a reload signs the user back in","belowLine":false,"state":"verified"},{"id":"BUG-025","sev":"critical","symptom":"Sign out doesn't clear the query cache, so the next user sees the previous user's cart and favorites for up to 60s","belowLine":false,"state":"verified"}]}],"bugCount":6,"status":{"key":"verified","text":"verified · 3 minor logged"}},{"id":"register","name":"Create an account","does":"a new shopper signs up; the password is hashed and a token is issued","steps":[{"layer":"page","label":"RegisterPage submit","file":"apps/web/src/routes/register.tsx:26","bugs":[]},{"layer":"client","label":"api.post","file":"apps/web/src/lib/api.ts:50","bugs":[]},{"layer":"route","label":"POST /auth/register","file":"apps/api/src/routes/auth.ts:19","bugs":[{"id":"BUG-033","sev":"high","symptom":"After the API restarts, a signed-in user's old token resolves to whoever registers next with the same reused id, so Alice's reload shows Bob's account and cart","belowLine":false,"state":"candidate"},{"id":"BUG-026","sev":"medium","symptom":"Validation errors come back as an object and the client puts it in Error.message, so forms can show \"[object Object]\"","belowLine":false,"state":"verified"}]},{"layer":"service","label":"simpleHash","file":"apps/api/src/routes/auth.ts:8","bugs":[{"id":"BUG-014","sev":"critical","symptom":"Passwords use an unsalted 32-bit string hash, so different passwords collide (\"Aaaaaa\" and \"BBaaaa\" both log in)","belowLine":false,"state":"verified"}]},{"layer":"db","label":"users.create","file":"apps/api/src/db.ts:400","bugs":[]}],"bugCount":3,"status":{"key":"verified","text":"verified"}},{"id":"browse","name":"Browse, search and filter personas","does":"a shopper searches, filters by specialty, tier and price, sorts, and sees the cards with prices","steps":[{"layer":"page","label":"BrowsePage query","file":"apps/web/src/routes/index.tsx:43","bugs":[{"id":"BUG-023","sev":"high","symptom":"Browse query key is [\"personas\"] with no search params, so changing search, filters or sort within the 60s stale time shows the old results","belowLine":false,"state":"verified"},{"id":"BUG-001","sev":"low","symptom":"Web typecheck fails (baseline): TS4023, route tree exports IndexRoute using an unexported `SearchParams`","belowLine":false,"state":"verified"},{"id":"BUG-027","sev":"low","symptom":"Browse page has no error branch: a failed request shows \"No personas found\"","belowLine":true,"state":"confirmed"}]},{"layer":"client","label":"api.get /personas","file":"apps/web/src/lib/api.ts:48","bugs":[{"id":"BUG-034","sev":"high","symptom":"Remove from cart and unfavorite still fail after CORS allows DELETE: the client sends `Content-Type: application/json` with no body and Fastify answers 400 FST_ERR_CTP_EMPTY_JSON_BODY","belowLine":false,"state":"verified"}]},{"layer":"route","label":"GET /personas","file":"apps/api/src/routes/personas.ts:5","bugs":[{"id":"BUG-019","sev":"low","symptom":"Persona search parses the query string raw (personaFilterSchema is never applied), so minPrice=abc becomes NaN and returns nothing","belowLine":true,"state":"confirmed"},{"id":"BUG-006","sev":"","symptom":"Scan saw no endpoint for GET /personas/:id","belowLine":false,"state":"closed"}]},{"layer":"db","label":"personas.search","file":"apps/api/src/db.ts:335","bugs":[{"id":"BUG-010","sev":"medium","symptom":"Min-price filter keeps personas cheaper than the minimum (uses `\u003c=`)","belowLine":false,"state":"verified"}]},{"layer":"page","label":"PersonaCard price","file":"apps/web/src/components/PersonaCard.tsx:63","bugs":[{"id":"BUG-011","sev":"high","symptom":"Persona cards show the price times 100 ($4999.00 for a $49.99 persona)","belowLine":false,"state":"verified"}]}],"bugCount":8,"status":{"key":"verified","text":"verified · 2 minor logged"}},{"id":"favorite","name":"Favorite a persona","does":"a shopper taps the heart on a persona and sees it on the favorites page, or removes it","steps":[{"layer":"page","label":"toggleFavorite","file":"apps/web/src/routes/personas/$personaId.tsx:43","bugs":[{"id":"BUG-021","sev":"high","symptom":"Heart toggle on the persona page is inverted: when not favorited it sends DELETE, when favorited it sends POST","belowLine":false,"state":"verified"}]},{"layer":"client","label":"api.delete or api.post","file":"apps/web/src/lib/api.ts:62","bugs":[]},{"layer":"middleware","label":"authenticate","file":"apps/api/src/middleware/auth.ts:9","bugs":[{"id":"BUG-008","sev":"high","symptom":"Auth middleware skips JWT verification unless ENFORCE_AUTH is set (nothing sets it), so request.user stays null and cart, favorites, checkout and /auth/me throw","belowLine":false,"state":"verified"}]},{"layer":"route","label":"POST and DELETE /favorites","file":"apps/api/src/routes/favorites.ts:24","bugs":[{"id":"BUG-022","sev":"high","symptom":"Query key [\"favorites\"] caches two shapes (id array on the persona page, {favorites: Persona[]} on the favorites page), so visiting one then the other crashes `.includes` or shows an empty list","belowLine":false,"state":"verified"},{"id":"BUG-032","sev":"low","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","belowLine":true,"state":"confirmed"},{"id":"BUG-018","sev":"low","symptom":"POST /favorites with no body throws (500 instead of 400)","belowLine":true,"state":"confirmed"},{"id":"BUG-005","sev":"","symptom":"Scan saw no endpoint for DELETE /favorites/:id","belowLine":false,"state":"closed"}]},{"layer":"db","label":"favorites.add","file":"apps/api/src/db.ts:458","bugs":[]},{"layer":"page","label":"FavoritesPage list","file":"apps/web/src/routes/favorites.tsx:17","bugs":[{"id":"BUG-022","sev":"high","symptom":"Query key [\"favorites\"] caches two shapes (id array on the persona page, {favorites: Persona[]} on the favorites page), so visiting one then the other crashes `.includes` or shows an empty list","belowLine":false,"state":"verified"}]}],"bugCount":6,"status":{"key":"verified","text":"verified · 2 minor logged"}},{"id":"add-to-cart","name":"Add a persona to the cart","does":"a shopper adds a persona; the server merges it into their cart and returns the new total","steps":[{"layer":"page","label":"addToCart","file":"apps/web/src/routes/personas/$personaId.tsx:34","bugs":[{"id":"BUG-029","sev":"low","symptom":"Persona page fetches /favorites with no `enabled` guard, so anonymous visitors fire an authed request","belowLine":true,"state":"confirmed"}]},{"layer":"client","label":"api.post /cart","file":"apps/web/src/lib/api.ts:50","bugs":[]},{"layer":"middleware","label":"authenticate","file":"apps/api/src/middleware/auth.ts:9","bugs":[{"id":"BUG-008","sev":"high","symptom":"Auth middleware skips JWT verification unless ENFORCE_AUTH is set (nothing sets it), so request.user stays null and cart, favorites, checkout and /auth/me throw","belowLine":false,"state":"verified"}]},{"layer":"route","label":"POST /cart","file":"apps/api/src/routes/cart.ts:36","bugs":[{"id":"BUG-036","sev":"high","symptom":"Clicking plus twice quickly on a cart line saves 2 instead of 3: each click sends the absolute quantity from the last render, with no pending state or optimistic update","belowLine":false,"state":"verified"},{"id":"BUG-031","sev":"low","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","belowLine":true,"state":"confirmed"},{"id":"BUG-032","sev":"low","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","belowLine":true,"state":"confirmed"}]},{"layer":"shared","label":"addToCartSchema","file":"packages/shared/src/schemas/cart.ts:13","bugs":[{"id":"BUG-017","sev":"low","symptom":"Cart quantity schemas have no upper bound","belowLine":true,"state":"confirmed"}]},{"layer":"db","label":"cart.add","file":"apps/api/src/db.ts:415","bugs":[]},{"layer":"service","label":"cart total","file":"apps/api/src/routes/cart.ts:22","bugs":[{"id":"BUG-036","sev":"high","symptom":"Clicking plus twice quickly on a cart line saves 2 instead of 3: each click sends the absolute quantity from the last render, with no pending state or optimistic update","belowLine":false,"state":"verified"},{"id":"BUG-031","sev":"low","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","belowLine":true,"state":"confirmed"},{"id":"BUG-032","sev":"low","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","belowLine":true,"state":"confirmed"}]}],"bugCount":6,"status":{"key":"verified","text":"verified · 4 minor logged"}},{"id":"edit-cart","name":"Change or remove a cart line","does":"a shopper presses plus, minus or remove on a cart line and the badge and total update","steps":[{"layer":"page","label":"CartItem minus","file":"apps/web/src/components/CartItem.tsx:41","bugs":[{"id":"BUG-016","sev":"medium","symptom":"Cart minus button has no floor at 1, so it sends quantity 0 and gets a 400","belowLine":false,"state":"verified"}]},{"layer":"hook","label":"updateQuantity","file":"apps/web/src/routes/cart.tsx:23","bugs":[{"id":"BUG-031","sev":"low","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","belowLine":true,"state":"confirmed"}]},{"layer":"client","label":"api.put and api.delete","file":"apps/web/src/lib/api.ts:56","bugs":[]},{"layer":"route","label":"PUT /cart/:itemId","file":"apps/api/src/routes/cart.ts:54","bugs":[{"id":"BUG-036","sev":"high","symptom":"Clicking plus twice quickly on a cart line saves 2 instead of 3: each click sends the absolute quantity from the last render, with no pending state or optimistic update","belowLine":false,"state":"verified"},{"id":"BUG-031","sev":"low","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","belowLine":true,"state":"confirmed"},{"id":"BUG-032","sev":"low","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","belowLine":true,"state":"confirmed"},{"id":"BUG-003","sev":"","symptom":"Scan saw no endpoint for PUT /cart/:id","belowLine":false,"state":"closed"}]},{"layer":"route","label":"DELETE /cart/:itemId","file":"apps/api/src/routes/cart.ts:73","bugs":[{"id":"BUG-004","sev":"critical","symptom":"Any signed-in user can delete another user's cart line: DELETE /cart/:itemId checks existence but not ownership (PUT does check at cart.ts:64; ids are sequential cart-N)","belowLine":false,"state":"verified"},{"id":"BUG-036","sev":"high","symptom":"Clicking plus twice quickly on a cart line saves 2 instead of 3: each click sends the absolute quantity from the last render, with no pending state or optimistic update","belowLine":false,"state":"verified"},{"id":"BUG-031","sev":"low","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","belowLine":true,"state":"confirmed"},{"id":"BUG-032","sev":"low","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","belowLine":true,"state":"confirmed"}]},{"layer":"db","label":"cart.update and cart.remove","file":"apps/api/src/db.ts:435","bugs":[{"id":"BUG-009","sev":"high","symptom":"Checkout creates the order but never clears the cart (clearForUser has no caller), so a second checkout duplicates the order","belowLine":false,"state":"verified"}]},{"layer":"page","label":"cart badge","file":"apps/web/src/routes/__root.tsx:16","bugs":[{"id":"BUG-024","sev":"medium","symptom":"Cart badge never updates after add, remove, quantity change or checkout: it uses key [\"cart-count\"] and every mutation invalidates only [\"cart\"]","belowLine":false,"state":"verified"}]}],"bugCount":8,"status":{"key":"verified","text":"verified · 2 minor logged"}},{"id":"checkout","name":"Check out","does":"a shopper enters name and email, the server prices the cart, saves an order and should empty the cart","steps":[{"layer":"page","label":"CheckoutPage submit","file":"apps/web/src/routes/checkout.tsx:27","bugs":[]},{"layer":"client","label":"api.post /checkout","file":"apps/web/src/lib/api.ts:50","bugs":[]},{"layer":"route","label":"POST /checkout","file":"apps/api/src/routes/checkout.ts:9","bugs":[]},{"layer":"shared","label":"checkoutSchema","file":"packages/shared/src/schemas/order.ts:4","bugs":[]},{"layer":"service","label":"order total","file":"apps/api/src/routes/checkout.ts:37","bugs":[]},{"layer":"db","label":"orders.create","file":"apps/api/src/db.ts:475","bugs":[]}],"bugCount":0,"status":null}],"offPath":[{"id":"BUG-035","sev":"medium","symptom":"Main's CI is red: the check job runs Node 20, but jsdom 31 and vitest 5 need Node 22 or newer, so the first web component test crashes the vitest worker at start","belowLine":false,"state":"verified","area":"ci"},{"id":"BUG-002","sev":"high","symptom":"CORS allow-list has GET, POST, PUT, OPTIONS but no DELETE, so browser deletes (remove from cart, unfavorite) may fail preflight","belowLine":false,"state":"verified","area":"api"},{"id":"BUG-030","sev":"low","symptom":"Every StarRating uses the same SVG gradient id \"half\", so half-star fills on a page all take the first card's gradient","belowLine":true,"state":"confirmed","area":"web"},{"id":"BUG-007","sev":"low","symptom":"Apps import @acme/shared from built dist/, so a source fix in shared does nothing until shared is rebuilt; `turbo dev` has no dependsOn and shared has no watch (stale-build trap)","belowLine":true,"state":"confirmed","area":"shared"}],"flowNames":"Sign in and sign out, Create an account, Browse, search and filter personas, Favorite a persona, Add a persona to the cart, Change or remove a cart line, Check out","flowCount":7,"areaNames":"Web app, API server, Shared types and rules, In-memory store","areaCount":4,"risk1":"Web app: Money on screen and cached data: prices shown times 100, the heart toggle is reversed, and cache keys mix up favorites and stale search results.","risk2":"API server: Sign-in and ownership: the token check is switched off by default, any user can delete another user's cart line, and checkout never empties the cart.","risk3":"In-memory store: The search filters live here, and the minimum-price filter keeps the cheaper personas instead of dropping them.","other":1},"bugs":[{"id":"BUG-035","sev":"medium","area":"ci","symptom":"Main's CI is red: the check job runs Node 20, but jsdom 31 and vitest 5 need Node 22 or newer, so the first web component test crashes the vitest worker at start","rootCause":".github/workflows/ci.yml:14 (also :28)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":20,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/20","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:59:19Z","mergedAt":"2026-12-03T20:09:13Z","ci":"green","ciWhose":null}},{"id":"BUG-004","sev":"critical","area":"api","symptom":"Any signed-in user can delete another user's cart line: DELETE /cart/:itemId checks existence but not ownership (PUT does check at cart.ts:64; ids are sequential cart-N)","rootCause":"apps/api/src/routes/cart.ts:77","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":17,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/17","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:53:29Z","mergedAt":"2026-12-03T19:57:36Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-014","sev":"critical","area":"api/auth","symptom":"Passwords use an unsalted 32-bit string hash, so different passwords collide (\"Aaaaaa\" and \"BBaaaa\" both log in)","rootCause":"apps/api/src/routes/auth.ts:8","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":4,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/4","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:31:57Z","mergedAt":"2026-12-03T19:41:34Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-012","sev":"critical","area":"web/auth","symptom":"Sign out clears React state but leaves the token in localStorage, so a reload signs the user back in","rootCause":"apps/web/src/lib/auth.tsx:55","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":6,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/6","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:34:38Z","mergedAt":"2026-12-03T19:49:31Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-025","sev":"critical","area":"web","symptom":"Sign out doesn't clear the query cache, so the next user sees the previous user's cart and favorites for up to 60s","rootCause":"apps/web/src/lib/auth.tsx:55 (queryClient at apps/web/src/lib/queryClient.ts:3)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":18,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/18","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:55:55Z","mergedAt":"2026-12-03T20:03:10Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-008","sev":"high","area":"api/auth","symptom":"Auth middleware skips JWT verification unless ENFORCE_AUTH is set (nothing sets it), so request.user stays null and cart, favorites, checkout and /auth/me throw","rootCause":"apps/api/src/middleware/auth.ts:9","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":5,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/5","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:32:07Z","mergedAt":"2026-12-03T19:49:18Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-002","sev":"high","area":"api","symptom":"CORS allow-list has GET, POST, PUT, OPTIONS but no DELETE, so browser deletes (remove from cart, unfavorite) may fail preflight","rootCause":"apps/api/src/index.ts:15","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":7,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/7","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:34:53Z","mergedAt":"2026-12-03T19:40:08Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-034","sev":"high","area":"web","symptom":"Remove from cart and unfavorite still fail after CORS allows DELETE: the client sends `Content-Type: application/json` with no body and Fastify answers 400 FST_ERR_CTP_EMPTY_JSON_BODY","rootCause":"apps/web/src/lib/api.ts:22","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":16,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/16","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:53:26Z","mergedAt":"2026-12-03T19:57:23Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-011","sev":"high","area":"web","symptom":"Persona cards show the price times 100 ($4999.00 for a $49.99 persona)","rootCause":"apps/web/src/components/PersonaCard.tsx:63","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":8,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/8","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:36:15Z","mergedAt":"2026-12-03T19:40:20Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-023","sev":"high","area":"web","symptom":"Browse query key is [\"personas\"] with no search params, so changing search, filters or sort within the 60s stale time shows the old results","rootCause":"apps/web/src/routes/index.tsx:43","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":12,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/12","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:43:20Z","mergedAt":"2026-12-03T19:48:50Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-021","sev":"high","area":"web","symptom":"Heart toggle on the persona page is inverted: when not favorited it sends DELETE, when favorited it sends POST","rootCause":"apps/web/src/routes/personas/$personaId.tsx:43","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":9,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/9","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:39:12Z","mergedAt":"2026-12-03T19:55:20Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-022","sev":"high","area":"web","symptom":"Query key [\"favorites\"] caches two shapes (id array on the persona page, {favorites: Persona[]} on the favorites page), so visiting one then the other crashes `.includes` or shows an empty list","rootCause":"apps/web/src/routes/personas/$personaId.tsx:23 (also apps/web/src/routes/favorites.tsx:17)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":22,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/22","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:59:40Z","mergedAt":"2026-12-03T20:03:20Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-009","sev":"high","area":"api","symptom":"Checkout creates the order but never clears the cart (clearForUser has no caller), so a second checkout duplicates the order","rootCause":"apps/api/src/routes/checkout.ts:50 (clearForUser at apps/api/src/db.ts:445)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":19,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/19","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:56:27Z","mergedAt":"2026-12-03T20:00:44Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-033","sev":"high","area":"api/auth","symptom":"After the API restarts, a signed-in user's old token resolves to whoever registers next with the same reused id, so Alice's reload shows Bob's account and cart","rootCause":"apps/api/src/routes/auth.ts:31 (counter at apps/api/src/routes/auth.ts:6; tokens never expire, BUG-015)","status":"candidate","state":"candidate","stage":null,"belowLine":false,"pr":null},{"id":"BUG-036","sev":"high","area":"web","symptom":"Clicking plus twice quickly on a cart line saves 2 instead of 3: each click sends the absolute quantity from the last render, with no pending state or optimistic update","rootCause":"apps/web/src/routes/cart.tsx:93 (button at apps/web/src/components/CartItem.tsx:51)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":21,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/21","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:59:35Z","mergedAt":"2026-12-03T20:07:14Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-024","sev":"medium","area":"web","symptom":"Cart badge never updates after add, remove, quantity change or checkout: it uses key [\"cart-count\"] and every mutation invalidates only [\"cart\"]","rootCause":"apps/web/src/routes/__root.tsx:16","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":10,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/10","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:39:44Z","mergedAt":"2026-12-03T19:48:30Z","ci":"red","ciWhose":"pr"}},{"id":"BUG-013","sev":"medium","area":"api/auth","symptom":"Login response omits username (register and the shared User type include it), so the header shows a blank name after login","rootCause":"apps/api/src/routes/auth.ts:62","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":14,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/14","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:45:08Z","mergedAt":"2026-12-03T19:51:38Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-026","sev":"medium","area":"web","symptom":"Validation errors come back as an object and the client puts it in Error.message, so forms can show \"[object Object]\"","rootCause":"apps/web/src/lib/api.ts:40 (object from apps/api/src/routes/cart.ts:40, apps/api/src/routes/auth.ts:22)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":11,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/11","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:40:46Z","mergedAt":"2026-12-03T19:48:40Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-016","sev":"medium","area":"web","symptom":"Cart minus button has no floor at 1, so it sends quantity 0 and gets a 400","rootCause":"apps/web/src/components/CartItem.tsx:41","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":13,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/13","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:44:02Z","mergedAt":"2026-12-03T19:49:00Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-010","sev":"medium","area":"api","symptom":"Min-price filter keeps personas cheaper than the minimum (uses `\u003c=`)","rootCause":"apps/api/src/db.ts:365","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":15,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/15","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:48:08Z","mergedAt":"2026-12-03T19:53:12Z","ci":"red","ciWhose":"main-fixed"}},{"id":"BUG-001","sev":"low","area":"web","symptom":"Web typecheck fails (baseline): TS4023, route tree exports IndexRoute using an unexported `SearchParams`","rootCause":"apps/web/src/routeTree.gen.ts:45 (type lives in apps/web/src/routes/index.tsx)","status":"merged","state":"merged","stage":"verified","belowLine":false,"pr":{"number":3,"url":"https://github.com/patch321/interview-built-by-a-clanker/pull/3","draft":false,"state":"MERGED","createdAt":"2026-12-03T19:31:27Z","mergedAt":"2026-12-03T19:37:45Z","ci":"green","ciWhose":null}},{"id":"BUG-020","sev":"medium","area":"api/auth","symptom":"Email lookup is case-sensitive and usernames aren't unique","rootCause":"apps/api/src/db.ts:397","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-015","sev":"medium","area":"api/auth","symptom":"JWT secret is hardcoded and tokens never expire","rootCause":"apps/api/src/index.ts:17 (also apps/api/src/routes/auth.ts:39, :61)","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-031","sev":"low","area":"web","symptom":"Cart quantity and remove mutations have no onError, so a failed update does nothing silently","rootCause":"apps/web/src/routes/cart.tsx:23","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-027","sev":"low","area":"web","symptom":"Browse page has no error branch: a failed request shows \"No personas found\"","rootCause":"apps/web/src/routes/index.tsx:42","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-032","sev":"low","area":"web","symptom":"Cart and favorites pages show \"Your cart is empty\" and \"You haven't favorited any personas yet\" when the server returns an error","rootCause":"apps/web/src/routes/cart.tsx:13 (also apps/web/src/routes/favorites.tsx:13)","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-019","sev":"low","area":"api","symptom":"Persona search parses the query string raw (personaFilterSchema is never applied), so minPrice=abc becomes NaN and returns nothing","rootCause":"apps/api/src/routes/personas.ts:11","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-017","sev":"low","area":"shared","symptom":"Cart quantity schemas have no upper bound","rootCause":"packages/shared/src/schemas/cart.ts:15","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-018","sev":"low","area":"api","symptom":"POST /favorites with no body throws (500 instead of 400)","rootCause":"apps/api/src/routes/favorites.ts:26","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-029","sev":"low","area":"web","symptom":"Persona page fetches /favorites with no `enabled` guard, so anonymous visitors fire an authed request","rootCause":"apps/web/src/routes/personas/$personaId.tsx:22","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-030","sev":"low","area":"web","symptom":"Every StarRating uses the same SVG gradient id \"half\", so half-star fills on a page all take the first card's gradient","rootCause":"apps/web/src/components/StarRating.tsx:23","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-028","sev":"low","area":"web/auth","symptom":"AuthProvider never gates on isLoading, so a hard refresh on cart, checkout or favorites flashes \"Sign in to…\"","rootCause":"apps/web/src/lib/auth.tsx:27","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-007","sev":"low","area":"shared","symptom":"Apps import @acme/shared from built dist/, so a source fix in shared does nothing until shared is rebuilt; `turbo dev` has no dependsOn and shared has no watch (stale-build trap)","rootCause":"packages/shared/package.json:6 (also turbo.json:8)","status":"queued (below the line)","state":"confirmed","stage":"queued","belowLine":true,"pr":null},{"id":"BUG-003","sev":"","area":"api","symptom":"Scan saw no endpoint for PUT /cart/:id","rootCause":"apps/api/src/routes/cart.ts:54","status":"wont-fix (scan miss: endpoint exists, generic `app.put\u003c...>(` form)","state":"closed","stage":null,"belowLine":false,"pr":null},{"id":"BUG-005","sev":"","area":"api","symptom":"Scan saw no endpoint for DELETE /favorites/:id","rootCause":"apps/api/src/routes/favorites.ts:41","status":"wont-fix (scan miss: endpoint exists, generic `app.delete\u003c...>(` form)","state":"closed","stage":null,"belowLine":false,"pr":null},{"id":"BUG-006","sev":"","area":"api","symptom":"Scan saw no endpoint for GET /personas/:id","rootCause":"apps/api/src/routes/personas.ts:19","status":"wont-fix (scan miss: endpoint exists, generic `app.get\u003c...>(` form)","state":"closed","stage":null,"belowLine":false,"pr":null}],"phase":{"current":"report","label":"Report"}},"exportedAt":"2026-12-03T20:16:58.572Z"};</script>
+<script type="module">// The code map, on its own page. Two sources, kept apart on purpose:
+//   the graph  (/api/codegraph) a plain script's scan: files, imports, endpoints, requests, screens
+//   the names  (/api/state .map) the mappers' plain-English descriptions, journeys and risks
+// plus the session's bug list and pull requests, pinned where they belong. No imports: the same
+// file runs inside the one-file export, where window.__MAP__ holds a snapshot of the data.
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const md = (v) => esc(v).replace(/`([^`]+)`/g, "<code>$1</code>");
+const I = {
+  check: '<path d="M3.5 8.5l3 3 6-7"/>', x: '<path d="M4 4l8 8M12 4l-8 8"/>', dot: '<circle cx="8" cy="8" r="3.2" fill="currentColor" stroke="none"/>',
+  arrow: '<path d="M2 8h11M9.5 4.5L13 8l-3.5 3.5"/>', warn: '<path d="M8 2.5l6 10.5H2z"/><path d="M8 6.5v3M8 11.3v.2"/>',
+  screen: '<rect x="2" y="3" width="12" height="8.5" rx="1.5"/><path d="M6 14h4"/>', file: '<path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/>',
+  plug: '<path d="M6 2v3M10 2v3M4.5 5h7v3a3.5 3.5 0 0 1-7 0zM8 11.5V14"/>', db: '<ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>',
+  test: '<path d="M6 2h4M7 2v4L3.5 12.5A1 1 0 0 0 4.4 14h7.2a1 1 0 0 0 .9-1.5L9 6V2"/>', edit: '<path d="M3 13l1-3.5 7-7 2.5 2.5-7 7z"/>',
+};
+const icon = (k, size = 14) => `<svg viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k] || I.dot}</svg>`;
+const pill = (cls, ic, text, tip = "") => `<span class="pill ${cls}"${tip ? ` data-tip="${esc(tip)}"` : ""}>${ic ? icon(ic, 12) : ""}${esc(text)}</span>`;
+const chip = (text, tip = "") => `<span class="chip"${tip ? ` data-tip="${esc(tip)}"` : ""}>${esc(text)}</span>`;
+const card = (title, sub, body, right = "") => `<section class="card"><div class="card-h"><h2>${esc(title)}</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${right ? `<span class="r">${right}</span>` : ""}</div>${body}</section>`;
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const go = (hash, inner, cls = "maplink", extra = "") => `<button class="${cls}" data-go="${esc(hash)}"${extra}>${inner}</button>`;
+const base = (p) => String(p || "").split("/").pop();
+/** A path as people write it: the scan's ":p" placeholder reads as ":id". */
+const sp = (p) => String(p || "").replace(/:p\b/g, ":id");
+const dirOf = (p) => String(p || "").split("/").slice(0, -1).join("/");
+
+// What each kind of file is, in plain words and in a developer's.
+const KIND = {
+  screen: ["Screen", "screen", "screen"], component: ["Part of a screen", "component", "file"], hook: ["Screen logic", "hook", "file"],
+  state: ["Remembers things", "state", "file"], requests: ["Calls the server", "API client", "plug"], endpoints: ["Answers requests", "routes", "plug"],
+  middleware: ["Checks each request", "middleware", "plug"], data: ["Reads and writes data", "data", "db"], logic: ["Rules and helpers", "logic", "file"],
+  "sign-in": ["Sign-in", "auth", "file"], config: ["Setup", "config", "file"], test: ["Test", "test", "test"], code: ["Code", "code", "file"],
+};
+const kindName = (k, dev = false) => (KIND[k] || KIND.code)[dev ? 1 : 0];
+
+// ---- Data ---------------------------------------------------------------------------------------------
+const SNAP = (typeof window !== "undefined" && window.__MAP__) || null;
+let G = null, S = null, M = null; // graph, state, the built model
+let dev = false;
+let query = "";
+
+/** Join the graph, the mappers' names, the bug list and the pull requests into one model. */
+export function build(graph, state) {
+  const files = new Map((graph.files || []).map((f) => [f.p, { ...f, usedBy: [], bugs: [], journeys: [], does: "", touched: graph.touched?.[f.p] || [], endpoints: [], calls: [], triggers: [] }]));
+  for (const f of files.values()) for (const to of f.imports) { const t = files.get(to); if (t && !f.test) t.usedBy.push(f.p); }
+  // Parts: the mappers' areas when the map is in, else the repo's packages.
+  const areas = state?.map?.areas || [];
+  let parts = areas.length
+    ? areas.map((a) => ({ id: a.id, name: a.name, path: (a.path || "").replace(/\/$/, ""), does: a.does || "", risk: a.risk || null, status: a.status || null, named: true }))
+    : (graph.packages || []).filter((p) => p.dir).map((p) => ({ id: p.dir, name: p.name || p.dir, path: p.dir, does: "", risk: null, status: null, named: false }));
+  const partOfPath = (p) => parts.filter((a) => a.path && (p === a.path || p.startsWith(`${a.path}/`))).sort((x, y) => y.path.length - x.path.length)[0]?.id || null;
+  for (const f of files.values()) f.part = partOfPath(f.p);
+  if ([...files.values()].some((f) => !f.part)) parts.push({ id: "_rest", name: "Everything else", path: "", does: "Setup, scripts and files outside the main parts.", risk: null, status: null, named: false, rest: true });
+  for (const f of files.values()) if (!f.part) f.part = "_rest";
+  // Plain-English names from the mappers: "src/pages/CartPage.tsx: the cart, promo box and checkout".
+  for (const a of areas) for (const line of a.files || []) {
+    const [pth, ...rest] = String(line).split(": ");
+    const full = [pth, `${(a.path || "").replace(/\/$/, "")}/${pth}`].map((x) => x.replace(/:[\d,:-]+.*$/, "")).find((x) => files.has(x));
+    if (full) files.get(full).does = rest.join(": ");
+  }
+  // Journeys through each file.
+  const flows = state?.map?.flows || [];
+  for (const fl of flows) for (const st of fl.steps || []) {
+    const p = String(st.file || "").replace(/:[\d,:-]+.*$/, "");
+    const f = files.get(p);
+    if (f && !f.journeys.includes(fl.name)) f.journeys.push(fl.name);
+    if (f && !f.does && st.label) f.label = st.label;
+  }
+  // Bugs: pinned on the file their root cause names.
+  const bugs = (state?.bugs || []).filter((b) => b.state !== "closed").map((b) => {
+    const cause = String(b.rootCause || "").replace(/[`]/g, "").trim().split(/[\s,;(]/)[0].replace(/:[\d,:-]+.*$/, "").replace(/^\.\//, "");
+    const file = files.has(cause) ? cause : [...files.keys()].find((p) => cause && cause.includes("/") && p.endsWith(cause)) || null;
+    const done = b.stage === "verified" || b.stage === "merged" || b.pr?.state === "MERGED" || b.state === "merged";
+    return { id: b.id, sev: b.sev, symptom: b.symptom, state: b.stage === "verified" ? "verified" : done ? "fixed" : b.state === "candidate" ? "lead" : b.stage === "fixing" || b.stage === "review" || b.stage === "needsYou" ? "being fixed" : "open", done, lead: b.state === "candidate", file, pr: b.pr?.number || null, belowLine: Boolean(b.belowLine) };
+  });
+  for (const b of bugs) if (b.file) files.get(b.file).bugs.push(b);
+  // Endpoints and requests.
+  const endpoints = (graph.endpoints || []).map((e, i) => ({ ...e, i, callers: [] }));
+  const calls = (graph.calls || []).map((c, i) => ({ ...c, i }));
+  for (const e of endpoints) files.get(e.file)?.endpoints.push(e);
+  for (const c of calls) {
+    files.get(c.file)?.calls.push(c);
+    for (const u of c.users || []) files.get(u)?.triggers.push(c);
+    if (c.ep != null) endpoints[c.ep]?.callers.push(c);
+  }
+  // Part to part: how many imports cross from one to another, and requests from web to server.
+  const links = new Map();
+  const link = (a, b, kind) => { if (!a || !b || a === b) return; const k = `${a}>${b}`; const l = links.get(k) || { from: a, to: b, imports: 0, requests: 0 }; l[kind] += 1; links.set(k, l); };
+  for (const f of files.values()) if (!f.test) for (const to of f.imports) link(f.part, files.get(to)?.part, "imports");
+  for (const c of calls) if (c.ep != null) link(files.get(c.file)?.part, files.get(endpoints[c.ep].file)?.part, "requests");
+  parts = parts.map((p) => {
+    const mine = [...files.values()].filter((f) => f.part === p.id);
+    const pb = bugs.filter((b) => b.file && files.get(b.file).part === p.id);
+    return { ...p, files: mine, code: mine.filter((f) => !f.test && f.kind !== "config"), bugs: pb, uses: [...links.values()].filter((l) => l.from === p.id), usedBy: [...links.values()].filter((l) => l.to === p.id) };
+  }).filter((p) => p.files.length || p.named);
+  const screens = (graph.screens || []).map((s) => ({ ...s, does: files.get(s.file)?.does || "" }));
+  return { files, parts, bugs, endpoints, calls, screens, flows, stats: graph.stats || {}, repo: state?.repo || graph.repo || "", order: state?.map?.flow || [], named: areas.length > 0, touchedCount: Object.keys(graph.touched || {}).filter((p) => files.has(p)).length };
+}
+
+/** Everything behind one screen: its own files, the requests it makes, the server code and the rules and data under that. */
+export function behindScreen(m, file) {
+  // A file half the app imports (the sign-in state, the request helper) is on every screen's
+  // path. It is listed, but the walk doesn't go on through it, or every screen would look the same.
+  const hub = (f) => f.usedBy.length >= 5;
+  const hubs = new Set();
+  const walk = (starts, ok, depth) => {
+    const seen = new Set(starts);
+    let frontier = [...starts];
+    for (let d = 0; d < depth && frontier.length; d++) {
+      const next = [];
+      for (const p of frontier) for (const to of m.files.get(p)?.imports || []) {
+        const f = m.files.get(to);
+        if (!f || seen.has(to) || !ok(f)) continue;
+        seen.add(to);
+        if (hub(f)) hubs.add(to); else next.push(to);
+      }
+      frontier = next;
+    }
+    return seen;
+  };
+  const home = m.files.get(file);
+  if (!home) return null;
+  const web = walk([file], (f) => !f.test && !f.server && f.kind !== "endpoints", 6);
+  // A request belongs to this screen when one of its own files uses the function that sends it.
+  const mine = (p) => web.has(p) && !hubs.has(p);
+  // A request written inline (no function around it) belongs to the file it is in; one inside a
+  // function nobody calls belongs to no screen.
+  // Or one of its own files uses the hook, in a file every page imports, that sends it (`via`).
+  const reqs = m.calls.filter((c) => (c.users?.length ? c.users.some(mine) || (c.via || []).some((v) => v.users.some(mine)) : !c.fn && mine(c.file)));
+  const handlers = [...new Set(reqs.filter((c) => c.ep != null).map((c) => m.endpoints[c.ep].file))];
+  const server = walk(handlers, (f) => !f.test, 4);
+  const serverPart = new Set(handlers.map((h) => m.files.get(h)?.part));
+  const requestFiles = new Set(reqs.map((c) => c.file));
+  return {
+    screen: home,
+    hubs,
+    own: [...web].filter((p) => p !== file && !requestFiles.has(p) && m.files.get(p).part === home.part).map((p) => m.files.get(p)),
+    shared: [...new Set([...web, ...server])].map((p) => m.files.get(p)).filter((f) => f.part !== home.part && !serverPart.has(f.part)),
+    requests: reqs,
+    server: [...server].map((p) => m.files.get(p)).filter((f) => serverPart.has(f.part)),
+  };
+}
+
+// ---- Pieces ---------------------------------------------------------------------------------------------
+const pin = (b) => `<span class="pin ${b.done ? "done" : b.state === "being fixed" ? "prog" : b.lead ? "lead" : ""}" data-tip="${esc(`${b.id} · ${b.state}${b.sev ? ` · ${b.sev}` : ""} · ${b.symptom || ""}`)}">${esc(b.id.replace("BUG-", ""))}</span>`;
+const describe = (f) => {
+  if (f.does) return f.does;
+  if (f.kind === "endpoints" && f.endpoints.length) return `Answers ${plural(f.endpoints.length, "request")}: ${f.endpoints.slice(0, 3).map((e) => `${e.m} ${sp(e.path)}`).join(", ")}${f.endpoints.length > 3 ? "…" : ""}`;
+  if (f.calls.length) return `Sends ${plural(f.calls.length, "request")} to the server`;
+  if (f.test) return "Tests";
+  if (f.label) return f.label;
+  const names = f.exports.map((e) => e.n).slice(0, 4);
+  return names.length ? `${kindName(f.kind)}: ${names.join(", ")}${f.exports.length > 4 ? "…" : ""}` : kindName(f.kind);
+};
+const fileTitle = (f) => {
+  if (dev) return base(f.p);
+  const name = base(f.p).replace(/\.[cm]?[jt]sx?$/, "");
+  // "index" says nothing: name it after its folder.
+  return name === "index" ? `${base(dirOf(f.p)) === "src" ? base(dirOf(dirOf(f.p))) : base(dirOf(f.p))} (entry)` : name;
+};
+function room(f, { note = "" } = {}) {
+  const open = f.bugs.filter((b) => !b.done && !b.lead).length;
+  return `<button class="room k-${esc(f.kind)}${open ? " hit" : ""}${f.touched.length ? " touched" : ""}" data-go="file:${esc(f.p)}">
+    <span class="room-k">${icon((KIND[f.kind] || KIND.code)[2], 12)}${esc(kindName(f.kind, dev))}</span>
+    <span class="hn">${esc(fileTitle(f))}</span>
+    <span class="ds">${esc(note || describe(f))}</span>
+    <span class="hf dev-only">${esc(f.p)}</span>
+    <span class="room-f">${f.usedBy.length ? chip(`used by ${f.usedBy.length}`, "Files that import this one") : ""}${!f.test && f.kind !== "config" ? (f.tests.length ? `<span class="chip ok" data-tip="${esc(f.tests.join(", "))}">${icon("check", 10)}tested</span>` : `<span class="chip no" data-tip="No test file imports this file">no test</span>`) : ""}${f.touched.length ? `<span class="chip tc" data-tip="${esc(f.touched.map((t) => `#${t.pr} ${t.bug || ""} ${t.state.toLowerCase()}`).join(" · "))}">${icon("edit", 10)}${f.touched.map((t) => `#${t.pr}`).slice(0, 3).join(" ")}</span>` : ""}${f.bugs.map(pin).join("")}</span>
+  </button>`;
+}
+const row = (f, note = "") => `<button class="maprow" data-go="file:${esc(f.p)}"><b>${esc(fileTitle(f))}</b><span class="muted">${esc(note || describe(f))}</span><span class="hf dev-only">${esc(f.p)}</span>${f.bugs.length ? `<span class="room-f">${f.bugs.map(pin).join("")}</span>` : ""}</button>`;
+const method = (m) => `<span class="mth m-${esc(String(m).toLowerCase())}">${esc(m)}</span>`;
+const crumbs = (trail) => `<nav class="crumbs" aria-label="Where you are in the map">${trail.map(([h, t], n) => (n === trail.length - 1 ? `<b>${esc(t)}</b>` : `${go(h, esc(t))}<span>›</span>`)).join("")}</nav>`;
+const partName = (id) => M.parts.find((p) => p.id === id)?.name || id;
+const kpis = (list) => `<div class="kpis">${list.map((k) => `<div class="kpi ${k.cls || ""}"${k.tip ? ` data-tip="${esc(k.tip)}"` : ""}><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div><div class="s">${k.s || ""}</div></div>`).join("")}</div>`;
+
+// ---- Views ----------------------------------------------------------------------------------------------
+function viewApp() {
+  const st = M.stats;
+  const ordered = [...M.order.map((id) => M.parts.find((p) => p.id === id)).filter(Boolean), ...M.parts.filter((p) => !M.order.includes(p.id))];
+  const open = M.bugs.filter((b) => !b.done && !b.lead).length, fixed = M.bugs.filter((b) => b.done).length;
+  const partCard = (p) => {
+    const fx = p.bugs.filter((b) => b.done).length, op = p.bugs.filter((b) => !b.done && !b.lead).length;
+    const scr = M.screens.filter((s) => M.files.get(s.file)?.part === p.id).length, eps = p.files.reduce((n, f) => n + f.endpoints.length, 0);
+    return `<button class="part${op ? " hit" : ""}" data-go="part:${esc(p.id)}">
+      <span class="part-h"><span class="nm">${esc(p.name)}</span>${op ? pill("bad", "dot", `${op} open`) : fx ? pill("good", "check", `${fx} fixed`) : ""}</span>
+      <span class="pth dev-only">${esc(p.path || "")}</span>
+      <span class="ds">${esc(p.does || `${plural(p.code.length, "source file")}`)}</span>
+      ${p.risk ? `<span class="rk">${esc(p.risk)}</span>` : ""}
+      <span class="part-f">${chip(plural(p.code.length, "file"))}${scr ? chip(plural(scr, "screen")) : ""}${eps ? chip(plural(eps, "endpoint")) : ""}${p.bugs.length ? chip(`${fx}/${p.bugs.filter((b) => !b.lead).length} bugs fixed`) : ""}</span>
+      ${p.uses.length ? `<span class="uses">${p.uses.map((l) => `→ ${esc(partName(l.to))} <i>${l.requests ? `${plural(l.requests, "request")}` : ""}${l.requests && l.imports ? ", " : ""}${l.imports ? `${plural(l.imports, "import")}` : ""}</i>`).join("<br>")}</span>` : ""}
+    </button>`;
+  };
+  const top = [...M.files.values()].filter((f) => !f.test).sort((a, b) => b.usedBy.length - a.usedBy.length).slice(0, 6).filter((f) => f.usedBy.length > 1);
+  const hot = [...M.files.values()].filter((f) => f.bugs.some((b) => !b.lead)).sort((a, b) => b.bugs.length - a.bugs.length).slice(0, 6);
+  return kpis([
+    { l: "Source files", v: st.code ?? "–", s: `${st.tests ?? 0} test files · read by a script in ${st.ms ?? "?"} ms`, tip: "A plain script lists every source file and reads its import and export lines. No AI is involved in the structure." },
+    { l: "Screens", v: st.screens ?? 0, s: "pages a user can open" },
+    { l: "Requests matched", v: `${(st.calls ?? 0) - (st.unmatched ?? 0)}<small>/${st.calls ?? 0}</small>`, cls: st.unmatched ? "warn" : "", s: st.unmatched ? `${plural(st.unmatched, "request")} with no endpoint to answer` : `${st.endpoints ?? 0} server endpoints`, tip: "Each request the web app sends, matched by method and path to the server route that answers it." },
+    { l: "Files with a test", v: `${(st.code ?? 0) - (st.untested ?? 0)}<small>/${st.code ?? 0}</small>`, s: "a test file imports them" },
+    { l: "Bugs on the map", v: `${fixed}<small>/${fixed + open} fixed</small>`, cls: open ? "warn" : fixed ? "good" : "", s: `${plural(M.touchedCount, "file")} changed by our pull requests` },
+  ]) + card("The app", M.named ? "click a part to go inside it" : "by package; plain-English names arrive when the mappers finish", `<div class="parts">${ordered.map(partCard).join(`<span class="part-arrow">${icon("arrow", 16)}</span>`)}</div>`)
+    + `<div class="grid g-1-1">${card("Where the bugs are", "files with a root cause in them", hot.length ? `<div class="maprows">${hot.map((f) => row(f)).join("")}</div>` : `<p class="empty">No bug is pinned on a file yet.</p>`)}
+    ${card("Most relied on", "a change here reaches the most other files", top.length ? `<div class="maprows">${top.map((f) => row(f, `${describe(f)} · used by ${f.usedBy.length} files`)).join("")}</div>` : `<p class="empty">Nothing stands out.</p>`)}</div>`;
+}
+
+function viewPart(id) {
+  const p = M.parts.find((x) => x.id === id);
+  if (!p) return viewApp();
+  const groups = new Map();
+  for (const f of p.files.filter((f) => !f.test)) { const d = dirOf(f.p).replace(p.path ? `${p.path}/` : "", "").replace(p.path, "") || "(top level)"; (groups.get(d) || groups.set(d, []).get(d)).push(f); }
+  const tests = p.files.filter((f) => f.test);
+  const side = (title, list, key) => `<div><div class="pz-lbl">${title}</div>${list.length ? list.map((l) => go(`part:${l[key]}`, `${esc(partName(l[key]))} <span class="muted">${l.requests ? `${plural(l.requests, "request")}` : ""}${l.requests && l.imports ? ", " : ""}${l.imports ? `${plural(l.imports, "import")}` : ""}</span>`)).join("") : `<span class="muted">nothing</span>`}</div>`;
+  const body = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([d, list]) => `<div class="grp"><div class="grp-h"><span class="pz-lbl">${esc(d.replace(/^src\/?/, "") || "top level")}</span><span class="muted">${plural(list.length, "file")}</span></div><div class="rooms">${list.sort((a, b) => b.bugs.length - a.bugs.length || b.usedBy.length - a.usedBy.length || a.p.localeCompare(b.p)).map((f) => room(f)).join("")}</div></div>`).join("");
+  return card(p.name, dev ? p.path : "", crumbs([["app", "The app"], [`part:${p.id}`, p.name]]) + `<p class="mapdoes">${esc(p.does)}${p.risk ? ` <span class="rk">${esc(p.risk)}</span>` : ""}</p><div class="mapside">${side("Used by", p.usedBy, "from")}${side("Uses", p.uses, "to")}</div>${body}${tests.length ? `<details class="grp"><summary><span class="pz-lbl">Tests</span> <span class="muted">${plural(tests.length, "file")}</span></summary><div class="rooms">${tests.map((f) => room(f)).join("")}</div></details>` : ""}`);
+}
+
+function viewFile(p) {
+  const f = M.files.get(p);
+  if (!f) return card("Not on the map", "", `<p class="empty">${esc(p)} isn't a source file the scan found.</p>`);
+  const part = M.parts.find((x) => x.id === f.part);
+  const list = (paths, empty) => (paths.length ? `<div class="maprows">${paths.map((x) => M.files.get(x)).filter(Boolean).map((x) => row(x)).join("")}</div>` : `<p class="muted">${empty}</p>`);
+  const sec = (title, body, count = null) => `<div class="sec"><div class="pz-lbl">${esc(title)}${count != null ? ` <b>${count}</b>` : ""}</div>${body}</div>`;
+  const eps = f.endpoints.map((e) => `<div class="req">${method(e.m)}<code>${esc(sp(e.path))}</code><span class="muted dev-only">line ${e.line}</span><span class="req-r">${e.callers.length ? e.callers.map((c) => go(`file:${c.file}`, `${esc(base(c.file))}${c.fn ? ` · ${esc(c.fn)}` : ""}`)).join("") : `<span class="pill">nothing in the web app calls it</span>`}</span></div>`).join("");
+  const reqRow = (c) => { const e = c.ep != null ? M.endpoints[c.ep] : null; return `<div class="req">${method(c.m)}<code>${esc(sp(c.path))}</code>${c.fn ? `<span class="muted">${esc(c.fn)}</span>` : ""}<span class="req-r">${e ? go(`file:${e.file}`, `${icon("arrow", 12)} ${esc(base(e.file))}<span class="dev-only">:${e.line}</span>`) : pill("warn", "warn", "no endpoint answers this", "The scan found no server route with this method and path. It may be built at run time, or it may be a bug.")}</span></div>`; };
+  const tested = f.test || f.kind === "config" ? "" : f.tests.length ? pill("good", "check", `${plural(f.tests.length, "test file")}`) : pill("warn", "warn", "no test imports this");
+  return card(fileTitle(f), kindName(f.kind, dev), crumbs([["app", "The app"], ...(part ? [[`part:${part.id}`, part.name]] : []), [`file:${f.p}`, base(f.p)]])
+    + `<p class="mapdoes">${esc(describe(f))}</p><p class="filemeta"><code>${esc(f.p)}</code><span>${f.lines} lines</span>${tested}${f.touched.map((t) => `<a class="pill acc" href="${esc(t.url || "#")}" target="_blank" rel="noopener">${icon("edit", 12)}#${t.pr}${t.bug ? ` ${esc(t.bug)}` : ""} ${esc(t.state.toLowerCase())}</a>`).join("")}</p>
+    <div class="grid g-1-1"><div>${sec("Used by", list(f.usedBy, "Nothing imports this file."), f.usedBy.length)}</div><div>${sec("Uses", list(f.imports, "It imports nothing from this repo."), f.imports.length)}</div></div>
+    ${f.bugs.length ? sec("Bugs rooted here", `<div class="feed">${f.bugs.map((b) => `<div class="fd" style="grid-template-columns:70px minmax(0,1fr) auto"><span class="id">${esc(b.id)}</span><span class="sy">${md(b.symptom || "")}</span>${pill(b.done ? "good" : b.lead ? "" : "warn", b.done ? "check" : "dot", b.state)}</div>`).join("")}</div>`, f.bugs.length) : ""}
+    ${f.endpoints.length ? sec("Requests it answers", eps, f.endpoints.length) : ""}
+    ${f.calls.length ? sec("Requests it sends", f.calls.map(reqRow).join(""), f.calls.length) : ""}
+    ${f.triggers.length ? sec("Requests it triggers", f.triggers.map(reqRow).join(""), f.triggers.length) : ""}
+    ${f.journeys.length ? sec("Journeys through it", `<div class="prs">${f.journeys.map((j) => go("journeys", esc(j), "chip chip-b")).join("")}</div>`) : ""}
+    ${f.tests.length ? sec("Tests that cover it", list(f.tests, "")) : ""}
+    ${f.exports.length ? `<div class="sec dev-only"><div class="pz-lbl">Exports <b>${f.exports.length}</b></div><div class="prs">${f.exports.map((e) => `<span class="chip mono" data-tip="line ${e.l}">${esc(e.n)}</span>`).join("")}</div></div>` : ""}
+    ${f.ext.length ? `<div class="sec dev-only"><div class="pz-lbl">Outside packages</div><div class="prs">${f.ext.map((e) => chip(e)).join("")}</div></div>` : ""}`);
+}
+
+function viewScreens(which) {
+  if (!M.screens.length) return card("Screens", "", `<p class="empty">The scan found no screens (it reads React Router routes and Next.js pages).</p>`);
+  const s = M.screens.find((x) => x.file === which) || null;
+  const picker = `<div class="screens">${M.screens.map((x) => { const f = M.files.get(x.file); const b = behindScreen(M, x.file); const bugs = b ? [...new Set([f, ...b.own.filter((y) => !b.hubs.has(y.p)), ...b.server.filter((y) => y.endpoints.length)].flatMap((y) => y.bugs))] : []; return `<button class="scr${s?.file === x.file ? " on" : ""}" data-go="screen:${esc(x.file)}"><span class="scr-p">${esc(x.path)}</span><span class="hn">${esc(x.name.replace(/Page$/, "").replace(/([a-z])([A-Z])/g, "$1 $2") || x.path)}</span><span class="ds">${esc(x.does || (b ? `${plural(b.requests.length, "request")} · ${plural(b.server.length, "server file")}` : ""))}</span><span class="room-f">${bugs.map(pin).join("")}</span></button>`; }).join("")}</div>`;
+  if (!s) return card("Start from a screen", "pick a page a user can open and see everything behind it", picker);
+  const b = behindScreen(M, s.file);
+  const col = (title, sub, items, cls = "", empty = "nothing") => `<section class="lane ${cls}"><div class="lane-h"><b>${esc(title)}</b><span>${esc(sub)}</span></div><div class="lane-b">${items || `<p class="muted">${esc(empty)}</p>`}</div></section>`;
+  // The scan read no requests anywhere in the web app: say that, not "nothing" (rehearsal 11).
+  const blind = M.stats.blind ? "the scan couldn't read how this app calls its server" : "nothing";
+  const arrow = `<div class="arrow" aria-hidden="true">${icon("arrow", 16)}</div>`;
+  const reqs = b.requests.map((c) => { const e = c.ep != null ? M.endpoints[c.ep] : null; return `<button class="maprow${e ? "" : " warnrow"}" data-go="file:${esc(e ? e.file : c.file)}"><b>${method(c.m)} <code>${esc(sp(c.path))}</code></b><span class="muted">${esc(c.fn || "")}${e ? ` → ${esc(base(e.file))}` : " · no endpoint answers this"}</span></button>`; }).join("");
+  const all = [b.screen, ...b.own, ...b.server, ...b.shared];
+  const bugs = [...new Set(all.flatMap((f) => f.bugs))];
+  return card("Start from a screen", "", picker)
+    + card(`Behind ${s.path}`, `${plural(all.length, "file")} · ${plural(b.requests.length, "request")} · ${plural(bugs.filter((x) => !x.lead).length, "bug")}`, `<div class="lanes">
+      ${col("The screen", "what the user sees", row(b.screen) + b.own.sort((x, y) => b.hubs.has(x.p) - b.hubs.has(y.p) || y.bugs.length - x.bugs.length).map((f) => row(f, b.hubs.has(f.p) ? `${describe(f)} · used across the app` : "")).join(""))}${arrow}
+      ${col("Requests", "what it asks the server", reqs, "", blind)}${arrow}
+      ${col("Server code", "what answers", b.server.sort((x, y) => y.endpoints.length - x.endpoints.length || y.bugs.length - x.bugs.length).map((f) => row(f)).join(""), "", blind)}${arrow}
+      ${col("Shared rules and data", "used by both sides", b.shared.map((f) => row(f)).join(""))}
+    </div>`);
+}
+
+function viewRequests() {
+  const rows = M.calls.map((c) => { const e = c.ep != null ? M.endpoints[c.ep] : null; return `<tr class="${e ? "" : "bad"}"><td>${method(c.m)}</td><td><code>${esc(sp(c.path))}</code></td><td>${go(`file:${c.file}`, `${esc(base(c.file))}<span class="dev-only">:${c.line}</span>`)}${c.fn ? ` <span class="muted">${esc(c.fn)}</span>` : ""}</td><td>${e ? `<code>${esc(sp(e.path))}</code>` : pill("warn", "warn", "no endpoint answers this")}</td><td>${e ? go(`file:${e.file}`, `${esc(base(e.file))}<span class="dev-only">:${e.line}</span>`) : ""}</td><td>${(c.users || []).slice(0, 3).map((u) => go(`file:${u}`, esc(base(u).replace(/\.[jt]sx?$/, "")))).join("")}</td></tr>`; }).join("");
+  const unused = M.endpoints.filter((e) => !e.callers.length);
+  return kpis([
+    { l: "Requests from the web app", v: M.calls.length, s: "each one a line of code" },
+    { l: "Answered by an endpoint", v: M.calls.filter((c) => c.ep != null).length, cls: "good", s: "same method, same path" },
+    { l: "No endpoint answers", v: M.calls.filter((c) => c.ep == null).length, cls: M.calls.some((c) => c.ep == null) ? "warn" : "", s: "a lead for the contract check" },
+    { l: "Endpoints nothing calls", v: unused.length, s: "health checks, or dead code" },
+  ]) + card("Every request, and the endpoint that answers it", "web app on the left, server on the right", M.calls.length ? `<div class="tblwrap"><table class="reqs"><thead><tr><th></th><th>The web app sends</th><th>From</th><th>The server answers at</th><th>Handler</th><th>Used by</th></tr></thead><tbody>${rows}</tbody></table></div>` : (M.stats.blind ? `<p class="empty">The scan couldn't read how this app calls its server (its API client is written in a way the scan doesn't recognise), so this table is empty. The contract check reads the client by hand.</p>` : `<p class="empty">The scan found no requests.</p>`))
+    + (unused.length && !M.stats.blind ? card("Endpoints nothing in the web app calls", `${unused.length}`, unused.map((e) => `<div class="req">${method(e.m)}<code>${esc(sp(e.path))}</code><span class="req-r">${go(`file:${e.file}`, `${esc(base(e.file))}<span class="dev-only">:${e.line}</span>`)}</span></div>`).join("")) : "");
+}
+
+const LAYER = { page: "Screen", hook: "Screen logic", client: "Request", route: "Endpoint", middleware: "Check", service: "Server logic", shared: "Shared rule", db: "Data" };
+function viewJourneys() {
+  if (!M.flows.length) return card("Journeys", "", `<p class="empty">Journeys appear when the mappers finish: each is one thing a user does, traced hop by hop.</p>`);
+  return M.flows.map((fl) => card(fl.name, fl.does || "", `<div class="hops">${(fl.steps || []).map((st) => { const p = String(st.file || "").replace(/:[\d,:-]+.*$/, ""); const f = M.files.get(p); const bugs = (st.bugs || []).map((b) => M.bugs.find((x) => x.id === b.id) || { id: b.id, state: b.state, done: ["merged", "verified"].includes(b.state), symptom: b.symptom }); return `<button class="hop${bugs.some((b) => !b.done) ? " hit" : ""}" ${f ? `data-go="file:${esc(p)}"` : "disabled"}><span class="room-k">${esc(LAYER[st.layer] || st.layer || "code")}</span><span class="hn">${esc(st.label)}</span><span class="hf dev-only">${esc(st.file)}</span><span class="room-f">${bugs.map(pin).join("")}</span></button>`; }).join(`<span class="part-arrow">${icon("arrow", 14)}</span>`)}</div>`)).join("");
+}
+
+function viewChanged() {
+  const byPr = new Map();
+  for (const f of M.files.values()) for (const t of f.touched) (byPr.get(t.pr) || byPr.set(t.pr, { ...t, files: [] }).get(t.pr)).files.push(f);
+  const prs = [...byPr.values()].sort((a, b) => a.pr - b.pr);
+  if (!prs.length) return card("Changed by our fixes", "", `<p class="empty">No pull request has changed a file yet. Each fix shows here with the files it touched.</p>`);
+  const perPart = M.parts.map((p) => [p, p.files.filter((f) => f.touched.length && !f.test).length]).filter(([, n]) => n);
+  return kpis([
+    { l: "Pull requests", v: prs.length, s: `${prs.filter((p) => p.state === "MERGED").length} merged` },
+    { l: "Source files changed", v: [...M.files.values()].filter((f) => f.touched.length && !f.test).length, s: perPart.map(([p, n]) => `${n} in ${p.name}`).join(" · ") },
+    { l: "Test files added or changed", v: [...M.files.values()].filter((f) => f.touched.length && f.test).length, s: "every fix carries a test" },
+  ]) + card("What each fix touched", "one row per pull request", prs.map((p) => `<div class="prrow"><div class="prrow-h"><a class="id" href="${esc(p.url || "#")}" target="_blank" rel="noopener">#${p.pr}</a>${p.bug ? `<span class="id">${esc(p.bug)}</span>` : ""}${pill(p.state === "MERGED" ? "good" : "acc", p.state === "MERGED" ? "check" : "dot", p.state.toLowerCase())}<span class="sy">${esc(p.title.replace(/\s*\(BUG-\d+\)\s*$/, ""))}</span></div><div class="prs">${p.files.map((f) => go(`file:${f.p}`, `${icon((KIND[f.kind] || KIND.code)[2], 11)}${esc(base(f.p))}`, `chip chip-b${f.test ? " t" : ""}`)).join("")}</div></div>`).join(""));
+}
+
+function viewSearch(q) {
+  const n = q.toLowerCase();
+  const hit = (s) => String(s || "").toLowerCase().includes(n);
+  const files = [...M.files.values()].filter((f) => hit(f.p) || hit(f.does) || f.exports.some((e) => hit(e.n))).slice(0, 40);
+  const eps = M.endpoints.filter((e) => hit(e.path)).slice(0, 20);
+  const scr = M.screens.filter((s) => hit(s.path) || hit(s.name)).slice(0, 12);
+  const bugs = M.bugs.filter((b) => hit(b.id) || hit(b.symptom)).slice(0, 12);
+  return card(`Search: ${q}`, `${files.length + eps.length + scr.length + bugs.length} found`, [
+    scr.length ? `<div class="sec"><div class="pz-lbl">Screens</div><div class="maprows">${scr.map((s) => `<button class="maprow" data-go="screen:${esc(s.file)}"><b>${esc(s.path)}</b><span class="muted">${esc(s.name)}</span></button>`).join("")}</div></div>` : "",
+    bugs.length ? `<div class="sec"><div class="pz-lbl">Bugs</div><div class="maprows">${bugs.map((b) => `<button class="maprow" ${b.file ? `data-go="file:${esc(b.file)}"` : "disabled"}><b>${esc(b.id)}</b><span class="muted">${esc(b.symptom || "")}</span></button>`).join("")}</div></div>` : "",
+    eps.length ? `<div class="sec"><div class="pz-lbl">Endpoints</div>${eps.map((e) => `<div class="req">${method(e.m)}<code>${esc(sp(e.path))}</code><span class="req-r">${go(`file:${e.file}`, esc(base(e.file)))}</span></div>`).join("")}</div>` : "",
+    files.length ? `<div class="sec"><div class="pz-lbl">Files</div><div class="rooms">${files.map((f) => room(f)).join("")}</div></div>` : "",
+  ].join("") || `<p class="empty">Nothing matches.</p>`);
+}
+
+// ---- Page -----------------------------------------------------------------------------------------------
+const TABS = [["app", "The app"], ["screens", "Screens"], ["requests", "Requests"], ["journeys", "Journeys"], ["changed", "Changed by our fixes"]];
+const LEDE = {
+  app: "Every part of the app and how they connect. The structure comes from a script that reads the code's own import lines; the plain-English names come from the mapping agents. Click any card to go inside it.",
+  part: "Every file in this part, grouped by folder. A red edge is a bug whose root cause is in that file; a blue chip is a pull request that changed it.",
+  file: "What this file does, what depends on it and what it depends on. Change it, and the files under “Used by” are the ones to check.",
+  screens: "Pick a page a user can open. The map follows it down: its own files, the requests it sends, the server code that answers, and the shared rules and data underneath.",
+  requests: "Each request the web app sends, matched by method and path to the server route that answers it. A request with no match is worth a look.",
+  journeys: "One thing a user does, traced hop by hop through the layers by the mapping agents, with a file and line at every hop.",
+  changed: "The files our pull requests changed, fix by fix. This is the blast radius of the session's work.",
+};
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || "app";
+  const i = h.indexOf(":");
+  return i === -1 ? [h, ""] : [h.slice(0, i), h.slice(i + 1)];
+}
+function draw() {
+  if (!M) return;
+  const [kind, id] = route();
+  const tabOf = { part: "app", file: "app", screen: "screens" }[kind] || kind;
+  const counts = { screens: M.screens.length, requests: M.calls.length, journeys: M.flows.length, changed: M.touchedCount };
+  $("tabs").innerHTML = TABS.map(([k, t]) => `<button class="tab" role="tab" aria-selected="${!query && tabOf === k}" data-go="${k}">${esc(t)}${counts[k] != null ? ` <span class="c">${counts[k]}</span>` : ""}</button>`).join("");
+  $("repo").textContent = M.repo;
+  document.title = `Code map · ${M.repo}`;
+  $("lede").textContent = query ? "Files, exported names, endpoints, screens and bugs that match." : LEDE[kind === "screen" ? "screens" : kind] || LEDE.app;
+  $("view").innerHTML = query ? viewSearch(query)
+    : kind === "part" ? viewPart(id) : kind === "file" ? viewFile(id)
+    : kind === "screens" ? viewScreens(null) : kind === "screen" ? viewScreens(id)
+    : kind === "requests" ? viewRequests() : kind === "journeys" ? viewJourneys() : kind === "changed" ? viewChanged() : viewApp();
+  const when = SNAP ? `Exported ${new Date(SNAP.exportedAt).toLocaleString()}.` : "Live: it rereads the code after every commit.";
+  $("foot").innerHTML = `${esc(when)} Pins are bugs: red is open, blue is being fixed, green is fixed, grey is a lead. The structure is a script's scan of ${M.stats.files ?? "?"} files; nothing here is guessed by a model.`;
+}
+function setMode(d) {
+  dev = d;
+  document.body.classList.toggle("plain", !dev);
+  document.body.classList.toggle("devmode", dev);
+  $("mode-plain").setAttribute("aria-pressed", String(!dev));
+  $("mode-dev").setAttribute("aria-pressed", String(dev));
+  try { localStorage.setItem("kit-map-mode", dev ? "dev" : "plain"); } catch {}
+  draw();
+}
+function initTheme(btn) {
+  const KEY = "kit-theme";
+  const apply = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch {}
+  apply(saved);
+  const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const label = () => { btn.textContent = dark() ? "Light" : "Dark"; };
+  label();
+  btn.addEventListener("click", () => { const t = dark() ? "light" : "dark"; apply(t); try { localStorage.setItem(KEY, t); } catch {} label(); });
+}
+
+async function refresh(first = false) {
+  try {
+    if (SNAP) { G = SNAP.graph; S = SNAP.state; }
+    else {
+      const [g, s] = await Promise.all([first || !G || Date.now() - (refresh.at || 0) > 20_000 ? fetch("/api/codegraph").then((r) => r.json()) : G, fetch("/api/state").then((r) => r.json())]);
+      if (g !== G) refresh.at = Date.now();
+      G = g; S = s.error ? S : s;
+    }
+    const sig = JSON.stringify([G.head, G.stats, Object.keys(G.touched || {}).length, (S?.bugs || []).map((b) => [b.id, b.stage, b.state, b.pr?.state]), S?.map?.areas?.length, S?.map?.flows?.length]);
+    $("live")?.classList.remove("off");
+    if (sig === refresh.sig) return;
+    refresh.sig = sig;
+    M = build(G, S);
+    draw();
+  } catch { $("live")?.classList.add("off"); }
+}
+
+if (typeof document !== "undefined" && $("view")) {
+  initTheme($("theme"));
+  try { dev = localStorage.getItem("kit-map-mode") === "dev"; } catch {}
+  setMode(dev);
+  if (SNAP) { $("export").remove(); $("toboard").remove(); $("live").classList.add("replay"); $("repo-sub").textContent = "code map · a saved copy"; }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go]");
+    if (b) { e.preventDefault(); query = ""; $("q").value = ""; location.hash = b.dataset.go; window.scrollTo({ top: 0 }); }
+  });
+  window.addEventListener("hashchange", draw);
+  $("mode-plain").addEventListener("click", () => setMode(false));
+  $("mode-dev").addEventListener("click", () => setMode(true));
+  $("q").addEventListener("input", (e) => { query = e.target.value.trim(); draw(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
+    else if (e.key === "Escape") { if (query) { query = ""; $("q").value = ""; draw(); } else if (history.length > 1) history.back(); $("q").blur(); }
+  });
+  const tip = $("tip");
+  document.addEventListener("mousemove", (e) => {
+    const el = e.target.closest?.("[data-tip]");
+    if (!el || !el.dataset.tip) { tip.classList.remove("on"); return; }
+    tip.textContent = el.dataset.tip;
+    tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8)}px`;
+    tip.style.top = `${e.clientY + 18 + tip.offsetHeight > window.innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 18}px`;
+    tip.classList.add("on");
+  });
+  refresh(true);
+  if (!SNAP) setInterval(refresh, 4000);
+}
+</script>
+</body>
+</html>
