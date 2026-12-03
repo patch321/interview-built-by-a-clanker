@@ -23,9 +23,9 @@ function CartPage() {
   const updateQuantity = useMutation({
     mutationFn: ({ itemId, quantity }: { itemId: string; quantity: number }) =>
       api.put<Cart>(`/cart/${itemId}`, { quantity }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
-    },
+    // Returned so the mutation stays pending until the refetch lands: the stepper
+    // is then disabled until the new quantity is on screen.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
   });
 
   const removeItem = useMutation({
@@ -90,6 +90,10 @@ function CartPage() {
             <CartItem
               key={item.id}
               item={item}
+              updating={
+                updateQuantity.isPending &&
+                updateQuantity.variables?.itemId === item.id
+              }
               onUpdateQuantity={(quantity) =>
                 updateQuantity.mutate({ itemId: item.id, quantity })
               }
