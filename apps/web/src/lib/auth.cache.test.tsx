@@ -18,8 +18,9 @@ const as = (id: string) =>
 
 // Stands in for the API: each user's data is what their token would fetch.
 const fetchFor = (key: string) => async () => {
+  const token = localStorage.getItem("auth_token"); // read when the request is sent
   await new Promise((r) => setTimeout(r, 20));
-  return `${key} of ${localStorage.getItem("auth_token")}`;
+  return `${key} of ${token}`;
 };
 
 function useScreens() {
