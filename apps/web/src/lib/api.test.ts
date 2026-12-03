@@ -24,6 +24,34 @@ async function errorOf(): Promise<ApiError> {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("api Content-Type header", () => {
+  function okFetch() {
+    const fn = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    vi.stubGlobal("fetch", fn);
+    return fn;
+  }
+  const headersOf = (fn: ReturnType<typeof vi.fn>) =>
+    fn.mock.calls[0][1].headers as Record<string, string>;
+
+  it("sends no Content-Type on a DELETE (no body)", async () => {
+    const fn = okFetch();
+    await api.delete("/cart/1");
+    expect(headersOf(fn)["Content-Type"]).toBeUndefined();
+  });
+
+  it("sends no Content-Type on a GET", async () => {
+    const fn = okFetch();
+    await api.get("/x");
+    expect(headersOf(fn)["Content-Type"]).toBeUndefined();
+  });
+
+  it("still sends application/json on a POST with a body", async () => {
+    const fn = okFetch();
+    await api.post("/x", { a: 1 });
+    expect(headersOf(fn)["Content-Type"]).toBe("application/json");
+  });
+});
+
 describe("api error messages", () => {
   it("turns a zod flatten() error into a readable string", async () => {
     mockFetch(400, {

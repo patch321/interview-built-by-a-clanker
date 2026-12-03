@@ -41,7 +41,8 @@ async function request<T>(
 ): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    // Fastify rejects a JSON Content-Type with an empty body (FST_ERR_CTP_EMPTY_JSON_BODY).
+    ...(options.body ? { "Content-Type": "application/json" } : {}),
     ...((options.headers as Record<string, string>) ?? {}),
   };
 
