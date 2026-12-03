@@ -58,6 +58,8 @@ describe("cart plus button clicked twice quickly (BUG-036)", () => {
     );
     const plus = (await screen.findByRole("button", { name: "+" })) as HTMLButtonElement;
     fireEvent.click(plus);
+    // a real second click is a separate task, well before the 50ms update finishes
+    await new Promise((r) => setTimeout(r, 5));
     fireEvent.click(plus);
     await waitFor(() => expect(screen.getByText("Refactor Rex x2")).toBeTruthy());
     // Two quick clicks may not both count, but then the second must have been refused
