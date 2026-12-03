@@ -101,6 +101,8 @@ Reported, not counted as bugs. -->
 - package.json lint: only @acme/shared has a lint task (its tsc build); apps/api and apps/web have no lint script, so `pnpm lint` checks nothing in either app (from the test run on main at d50fda8)
 - apps/web/src/routes/cart.tsx:28 if a quantity PUT succeeds but both refetch attempts fail, the line shows the old quantity and the next plus sends a stale value; `setQueryData` from the PUT response would close it; bad-network only (from review of #21)
 - apps/web/src/routes/cart.tsx:28 two surviving mutants (the invalidate key `["cart"]` replaced by `{}` or `[]`): invalidating every query still refreshes the cart, so no test can tell; harmless (from checkpoint at 243ca6f)
+- apps/web/src/lib/api.ts:17-27 five surviving mutants in the error-message parser: the tests cover a string error and field errors, but not every branch (an object error with no field errors, a non-string message list), so a regression there would show "Request failed" instead of the server's text (from the last-call checkpoint at 9be562a)
+- apps/web/src/routes/index.tsx:43 surviving mutant (the key name "personas" replaced by ""): the key still varies with the search, so no test can tell; harmless (from the last-call checkpoint at 9be562a)
 
 ## Notes per bug
 
