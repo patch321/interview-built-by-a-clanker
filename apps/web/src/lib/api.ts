@@ -10,6 +10,27 @@ class ApiError extends Error {
   }
 }
 
+// The API sends either a string or a zod flatten() object
+// ({ formErrors: string[], fieldErrors: Record<string, string[]> }).
+function errorMessage(error: unknown, status: number): string {
+  if (typeof error === "string" && error) return error;
+  if (error && typeof error === "object") {
+    const { formErrors, fieldErrors } = error as {
+      formErrors?: unknown;
+      fieldErrors?: Record<string, unknown>;
+    };
+    for (const [field, msgs] of Object.entries(fieldErrors ?? {})) {
+      if (Array.isArray(msgs) && typeof msgs[0] === "string") {
+        return `${field}: ${msgs[0]}`;
+      }
+    }
+    if (Array.isArray(formErrors) && typeof formErrors[0] === "string") {
+      return formErrors[0];
+    }
+  }
+  return `Request failed: ${status}`;
+}
+
 function getToken(): string | null {
   return localStorage.getItem("auth_token");
 }
@@ -35,10 +56,7 @@ async function request<T>(
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(
-      response.status,
-      body.error ?? `Request failed: ${response.status}`,
-    );
+    throw new ApiError(response.status, errorMessage(body.error, response.status));
   }
 
   return response.json() as Promise<T>;
