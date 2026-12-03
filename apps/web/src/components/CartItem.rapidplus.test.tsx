@@ -50,7 +50,7 @@ afterEach(() => {
 
 describe("cart plus button clicked twice quickly (BUG-036)", () => {
   it("never saves a quantity that ignores a click the user saw accepted", async () => {
-    const Page = (Route as unknown as { component: () => JSX.Element }).component;
+    const Page = (Route as unknown as { component: () => React.ReactElement }).component;
     render(
       <QueryClientProvider client={queryClient}>
         <Page />
@@ -74,7 +74,7 @@ describe("cart plus button clicked twice quickly (BUG-036)", () => {
   });
 
   it("disables the stepper while an update is pending", async () => {
-    const Page = (Route as unknown as { component: () => JSX.Element }).component;
+    const Page = (Route as unknown as { component: () => React.ReactElement }).component;
     server.quantity = 1;
     server.puts = [];
     render(
