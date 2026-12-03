@@ -90,10 +90,7 @@ function CartPage() {
             <CartItem
               key={item.id}
               item={item}
-              updating={
-                updateQuantity.isPending &&
-                updateQuantity.variables?.itemId === item.id
-              }
+              updating={updateQuantity.isPending}
               onUpdateQuantity={(quantity) =>
                 updateQuantity.mutate({ itemId: item.id, quantity })
               }

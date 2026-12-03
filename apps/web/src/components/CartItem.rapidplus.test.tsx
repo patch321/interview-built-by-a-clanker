@@ -10,25 +10,26 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("~/lib/auth", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 
-// Fake server: PUT takes time and stores the absolute quantity it was sent.
-const server = { quantity: 1, puts: [] as number[] };
+// Fake server: PUT and GET both take time; PUT stores the absolute quantity it was sent.
+const server = { q: { c1: 1, c2: 1 } as Record<string, number>, puts: [] as string[] };
+const line = (id: string, name: string) => ({
+  id,
+  personaId: id,
+  quantity: server.q[id],
+  persona: { id, name, tagline: "t", avatarUrl: "x", price: 10 },
+});
 vi.mock("~/lib/api", () => ({
   api: {
-    get: async () => ({
-      items: [
-        {
-          id: "c1",
-          personaId: "p1",
-          quantity: server.quantity,
-          persona: { id: "p1", name: "Refactor Rex", tagline: "t", avatarUrl: "x", price: 10 },
-        },
-      ],
-      total: 10 * server.quantity,
-    }),
-    put: async (_url: string, body: { quantity: number }) => {
-      server.puts.push(body.quantity);
+    get: async () => {
+      const items = [line("c1", "Rex"), line("c2", "Ada")];
+      await new Promise((r) => setTimeout(r, 100));
+      return { items, total: 0 };
+    },
+    put: async (url: string, body: { quantity: number }) => {
+      const id = url.split("/").pop()!;
+      server.puts.push(`${id}=${body.quantity}`);
       await new Promise((r) => setTimeout(r, 50));
-      server.quantity = body.quantity;
+      server.q[id] = body.quantity;
       return {};
     },
     delete: async () => ({}),
@@ -38,8 +39,21 @@ vi.mock("~/lib/api", () => ({
 import { queryClient } from "~/lib/queryClient";
 import { Route } from "~/routes/cart";
 
+const tick = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const pluses = () => screen.getAllByRole("button", { name: "+" }) as HTMLButtonElement[];
+
+async function renderCart() {
+  const Page = (Route as unknown as { component: () => React.ReactElement }).component;
+  render(
+    <QueryClientProvider client={queryClient}>
+      <Page />
+    </QueryClientProvider>,
+  );
+  await screen.findAllByRole("button", { name: "+" });
+}
+
 beforeEach(() => {
-  server.quantity = 1;
+  server.q = { c1: 1, c2: 1 };
   server.puts = [];
 });
 
@@ -48,42 +62,38 @@ afterEach(() => {
   queryClient.clear();
 });
 
-describe("cart plus button clicked twice quickly (BUG-036)", () => {
-  it("never saves a quantity that ignores a click the user saw accepted", async () => {
-    const Page = (Route as unknown as { component: () => React.ReactElement }).component;
-    render(
-      <QueryClientProvider client={queryClient}>
-        <Page />
-      </QueryClientProvider>,
-    );
-    const plus = (await screen.findByRole("button", { name: "+" })) as HTMLButtonElement;
-    fireEvent.click(plus);
-    // a real second click is a separate task, well before the 50ms update finishes
-    await new Promise((r) => setTimeout(r, 5));
-    fireEvent.click(plus);
-    await waitFor(() => expect(screen.getByText("Refactor Rex x2")).toBeTruthy());
-    // Two quick clicks may not both count, but then the second must have been refused
-    // (stepper disabled while the update is pending), never accepted and silently lost.
-    expect(server.puts).toEqual([2]);
-    // Once settled, the stepper works again and the next click counts.
-    const again = (await screen.findByRole("button", { name: "+" })) as HTMLButtonElement;
-    await waitFor(() => expect(again.disabled).toBe(false));
-    fireEvent.click(again);
-    await waitFor(() => expect(screen.getByText("Refactor Rex x3")).toBeTruthy());
-    expect(server.quantity).toBe(3);
+describe("cart plus button clicked again before the update lands (BUG-036)", () => {
+  it("refuses a second click on the same line instead of saving a stale quantity", async () => {
+    await renderCart();
+    fireEvent.click(pluses()[0]);
+    await tick(5);
+    fireEvent.click(pluses()[0]);
+    await waitFor(() => expect(screen.getByText("Rex x2")).toBeTruthy());
+    expect(server.puts).toEqual(["c1=2"]);
+    await waitFor(() => expect(pluses()[0].disabled).toBe(false));
+    fireEvent.click(pluses()[0]);
+    await waitFor(() => expect(screen.getByText("Rex x3")).toBeTruthy());
+    expect(server.q.c1).toBe(3);
   });
 
-  it("disables the stepper while an update is pending", async () => {
-    const Page = (Route as unknown as { component: () => React.ReactElement }).component;
-    server.quantity = 1;
-    server.puts = [];
-    render(
-      <QueryClientProvider client={queryClient}>
-        <Page />
-      </QueryClientProvider>,
-    );
-    const plus = (await screen.findByRole("button", { name: "+" })) as HTMLButtonElement;
-    fireEvent.click(plus);
-    await waitFor(() => expect(plus.disabled).toBe(true));
+  it("keeps the first line refused while another line's update is pending", async () => {
+    await renderCart();
+    fireEvent.click(pluses()[0]);
+    await tick(5);
+    fireEvent.click(pluses()[1]);
+    await tick(5);
+    fireEvent.click(pluses()[0]);
+    await waitFor(() => expect(screen.getByText("Rex x2")).toBeTruthy());
+    expect(server.puts).toEqual(["c1=2"]);
+  });
+
+  it("stays disabled after the PUT finishes until the refetch lands", async () => {
+    await renderCart();
+    fireEvent.click(pluses()[0]);
+    await waitFor(() => expect(server.q.c1).toBe(2)); // PUT done, GET (100ms) in flight
+    expect(pluses()[0].disabled).toBe(true);
+    fireEvent.click(pluses()[0]);
+    await waitFor(() => expect(screen.getByText("Rex x2")).toBeTruthy());
+    expect(server.puts).toEqual(["c1=2"]);
   });
 });
