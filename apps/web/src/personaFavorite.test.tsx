@@ -33,11 +33,11 @@ const persona = {
 };
 
 function setup(favoriteIds: string[]) {
-  api.get.mockImplementation(async (path: string) =>
-    path === "/favorites"
-      ? { favorites: favoriteIds.map((id) => ({ ...persona, id })) }
-      : persona,
-  );
+  api.get.mockImplementation(async (path: string) => {
+    if (path !== "/favorites") return persona;
+    await new Promise((r) => setTimeout(r, 30)); // favorites arrive after the persona
+    return { favorites: favoriteIds.map((id) => ({ ...persona, id })) };
+  });
   api.post.mockResolvedValue({});
   api.delete.mockResolvedValue({});
   const Page = (Route as unknown as { component: () => React.ReactElement }).component;
@@ -71,9 +71,11 @@ describe("persona page favorite toggle (BUG-021)", () => {
   it("DELETEs /favorites/:id when already favorited", async () => {
     setup(["p-001"]);
     await screen.findByText("Add to Cart");
-    await waitFor(() =>
-      expect(document.querySelector('svg[fill="currentColor"]')).not.toBeNull(),
-    );
+    await waitFor(() => {
+      const buttons = screen.getAllByRole("button");
+      const heart = buttons[buttons.length - 1].querySelector("svg");
+      expect(heart?.getAttribute("fill")).toBe("currentColor");
+    });
     await clickHeart();
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/favorites/p-001"));
     expect(api.post).not.toHaveBeenCalled();
