@@ -22,22 +22,24 @@ Owner: `fixer <agent id>` while a fixer has it, so findings can go back to the s
 | ID | Sev | Area | Symptom | Root cause (file:line) | Test | PR | Owner | Found | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | BUG-004 | critical | api | Any signed-in user can delete another user's cart line: DELETE /cart/:itemId checks existence but not ownership (PUT does check at cart.ts:64; ids are sequential cart-N) | apps/api/src/routes/cart.ts:77 | | | | kickoff | queued |
-| BUG-014 | critical | api/auth | Passwords use an unsalted 32-bit string hash, so different passwords collide ("Aaaaaa" and "BBaaaa" both log in) | apps/api/src/routes/auth.ts:8 | | | | kickoff | slot 3 |
-| BUG-012 | critical | web/auth | Sign out clears React state but leaves the token in localStorage, so a reload signs the user back in | apps/web/src/lib/auth.tsx:55 | | | | kickoff | queued |
+| BUG-014 | critical | api/auth | Passwords use an unsalted 32-bit string hash, so different passwords collide ("Aaaaaa" and "BBaaaa" both log in) | apps/api/src/routes/auth.ts:8 | apps/api/src/routes/auth.password.test.ts | [#4](https://github.com/patch321/interview-built-by-a-clanker/pull/4) | fixer a04ce7a | kickoff | proven |
+| BUG-012 | critical | web/auth | Sign out clears React state but leaves the token in localStorage, so a reload signs the user back in | apps/web/src/lib/auth.tsx:55 | apps/web/src/lib/auth.logout.test.tsx | [#6](https://github.com/patch321/interview-built-by-a-clanker/pull/6) | fixer a09d4a1 | kickoff | proven |
 | BUG-025 | critical | web | Sign out doesn't clear the query cache, so the next user sees the previous user's cart and favorites for up to 60s | apps/web/src/lib/auth.tsx:55 (queryClient at apps/web/src/lib/queryClient.ts:3) | | | | kickoff | queued |
-| BUG-008 | high | api/auth | Auth middleware skips JWT verification unless ENFORCE_AUTH is set (nothing sets it), so request.user stays null and cart, favorites, checkout and /auth/me throw | apps/api/src/middleware/auth.ts:9 | | | | kickoff | slot 2 |
-| BUG-002 | high | api | CORS allow-list has GET, POST, PUT, OPTIONS but no DELETE, so browser deletes (remove from cart, unfavorite) may fail preflight | apps/api/src/index.ts:15 | | | | kickoff | queued |
-| BUG-011 | high | web | Persona cards show the price times 100 ($4999.00 for a $49.99 persona) | apps/web/src/components/PersonaCard.tsx:63 | | | | kickoff | queued |
+| BUG-008 | high | api/auth | Auth middleware skips JWT verification unless ENFORCE_AUTH is set (nothing sets it), so request.user stays null and cart, favorites, checkout and /auth/me throw | apps/api/src/middleware/auth.ts:9 | apps/api/src/middleware/auth.test.ts | [#5](https://github.com/patch321/interview-built-by-a-clanker/pull/5) | fixer a6a6ed9 | kickoff | proven |
+| BUG-002 | high | api | CORS allow-list has GET, POST, PUT, OPTIONS but no DELETE, so browser deletes (remove from cart, unfavorite) may fail preflight | apps/api/src/index.ts:15 | apps/api/src/cors.test.ts | [#7](https://github.com/patch321/interview-built-by-a-clanker/pull/7) | fixer a837e73 | kickoff | proven |
+| BUG-034 | high | web | Remove from cart and unfavorite still fail after CORS allows DELETE: the client sends `Content-Type: application/json` with no body and Fastify answers 400 FST_ERR_CTP_EMPTY_JSON_BODY | apps/web/src/lib/api.ts:22 | | | | review | confirmed |
+| BUG-011 | high | web | Persona cards show the price times 100 ($4999.00 for a $49.99 persona) | apps/web/src/components/PersonaCard.tsx:63 | apps/web/src/components/PersonaCard.test.tsx | [#8](https://github.com/patch321/interview-built-by-a-clanker/pull/8) | fixer a1df990 | kickoff | proven |
 | BUG-023 | high | web | Browse query key is ["personas"] with no search params, so changing search, filters or sort within the 60s stale time shows the old results | apps/web/src/routes/index.tsx:43 | | | | kickoff | queued |
-| BUG-021 | high | web | Heart toggle on the persona page is inverted: when not favorited it sends DELETE, when favorited it sends POST | apps/web/src/routes/personas/$personaId.tsx:43 | | | | kickoff | queued |
+| BUG-021 | high | web | Heart toggle on the persona page is inverted: when not favorited it sends DELETE, when favorited it sends POST | apps/web/src/routes/personas/$personaId.tsx:43 | | | fixer a9907c4 | kickoff | in-progress |
 | BUG-022 | high | web | Query key ["favorites"] caches two shapes (id array on the persona page, {favorites: Persona[]} on the favorites page), so visiting one then the other crashes `.includes` or shows an empty list | apps/web/src/routes/personas/$personaId.tsx:23 (also apps/web/src/routes/favorites.tsx:17) | | | | kickoff | queued |
 | BUG-009 | high | api | Checkout creates the order but never clears the cart (clearForUser has no caller), so a second checkout duplicates the order | apps/api/src/routes/checkout.ts:50 (clearForUser at apps/api/src/db.ts:445) | | | | kickoff | queued |
-| BUG-024 | medium | web | Cart badge never updates after add, remove, quantity change or checkout: it uses key ["cart-count"] and every mutation invalidates only ["cart"] | apps/web/src/routes/__root.tsx:16 | | | | kickoff | queued |
+| BUG-033 | high | api/auth | After the API restarts, a signed-in user's old token resolves to whoever registers next with the same reused id, so Alice's reload shows Bob's account and cart | apps/api/src/routes/auth.ts:31 (counter at apps/api/src/routes/auth.ts:6; tokens never expire, BUG-015) | | | | exposed by #5 | candidate |
+| BUG-024 | medium | web | Cart badge never updates after add, remove, quantity change or checkout: it uses key ["cart-count"] and every mutation invalidates only ["cart"] | apps/web/src/routes/__root.tsx:16 | | | fixer a915175 | kickoff | in-progress |
 | BUG-013 | medium | api/auth | Login response omits username (register and the shared User type include it), so the header shows a blank name after login | apps/api/src/routes/auth.ts:62 | | | | kickoff | queued |
-| BUG-026 | medium | web | Validation errors come back as an object and the client puts it in Error.message, so forms can show "[object Object]" | apps/web/src/lib/api.ts:40 (object from apps/api/src/routes/cart.ts:40, apps/api/src/routes/auth.ts:22) | | | | kickoff | queued |
+| BUG-026 | medium | web | Validation errors come back as an object and the client puts it in Error.message, so forms can show "[object Object]" | apps/web/src/lib/api.ts:40 (object from apps/api/src/routes/cart.ts:40, apps/api/src/routes/auth.ts:22) | | | fixer a9bb625 | kickoff | in-progress |
 | BUG-016 | medium | web | Cart minus button has no floor at 1, so it sends quantity 0 and gets a 400 | apps/web/src/components/CartItem.tsx:41 | | | | kickoff | queued |
 | BUG-010 | medium | api | Min-price filter keeps personas cheaper than the minimum (uses `<=`) | apps/api/src/db.ts:365 | | | | kickoff | queued |
-| BUG-001 | low | web | Web typecheck fails (baseline): TS4023, route tree exports IndexRoute using an unexported `SearchParams` | apps/web/src/routeTree.gen.ts:45 (type lives in apps/web/src/routes/index.tsx) | | | | kickoff | slot 1 |
+| BUG-001 | low | web | Web typecheck fails (baseline): TS4023, route tree exports IndexRoute using an unexported `SearchParams` | apps/web/src/routeTree.gen.ts:45 (type lives in apps/web/src/routes/index.tsx) | typecheck (type-only fix) | [#3](https://github.com/patch321/interview-built-by-a-clanker/pull/3) | fixer abd3b70 | kickoff | merged |
 | BUG-020 | medium | api/auth | Email lookup is case-sensitive and usernames aren't unique | apps/api/src/db.ts:397 | | | | kickoff | queued (below the line) |
 | BUG-015 | medium | api/auth | JWT secret is hardcoded and tokens never expire | apps/api/src/index.ts:17 (also apps/api/src/routes/auth.ts:39, :61) | | | | kickoff | queued (below the line) |
 | BUG-031 | low | web | Cart quantity and remove mutations have no onError, so a failed update does nothing silently | apps/web/src/routes/cart.tsx:23 | | | | kickoff | queued (below the line) |
@@ -73,7 +75,9 @@ Stop line: after BUG-001. Above it: every critical and high bug, the mediums a u
 | BUG-009 | apps/api/src/routes/checkout.ts | BUG-008 |
 | BUG-024 | apps/web/src/routes/__root.tsx | |
 | BUG-013 | apps/api/src/routes/auth.ts | BUG-014 |
+| BUG-033 | apps/api/src/routes/auth.ts | BUG-014, BUG-013 |
 | BUG-026 | apps/web/src/lib/api.ts | |
+| BUG-034 | apps/web/src/lib/api.ts | BUG-026 |
 | BUG-016 | apps/web/src/components/CartItem.tsx | |
 | BUG-010 | apps/api/src/db.ts | |
 | BUG-001 | apps/web/src/routes/index.tsx | |
@@ -81,6 +85,9 @@ Stop line: after BUG-001. Above it: every critical and high bug, the mediums a u
 ## Hardening notes
 <!-- Found during fixing but below the bar for a bug row (not reproduced, or low): one line each.
 Reported, not counted as bugs. -->
+- apps/web/src/lib/auth.tsx:35-39 the /auth/me effect has no cleanup, so signing out before it answers puts the user back in React state (no token; gone on reload); pre-existing (from review of #6)
+- apps/web/src/lib/auth.tsx:24 with apps/web/src/lib/api.ts:14 no `storage` listener: sign out in one tab and in as B, and a second open tab still shows A while its requests go out as B (traced, two tabs) (from review of #6)
+- apps/api/src/routes/auth.ts:12,18 password hashing uses scryptSync on the event loop (~37 ms per call), so a burst of logins stalls other routes; async `scrypt` would move it to the threadpool (from review of #4)
 
 ## Notes per bug
 
@@ -198,3 +205,14 @@ Reported, not counted as bugs. -->
 ### Rulings
 - BUG-008: the server checks sign-in tokens only when ENFORCE_AUTH=true and nothing sets it. Ranked as a bug: default is to always verify. Asked: (a) always check, remove the switch (b) keep the switch, default on (c) park.
 - BUG-026: no documented error contract; default is to keep the API and make the client read the validation object.
+
+### BUG-033
+- **Found by:** review of #5 (BUG-008), exposed by it: before #5 every signed-in route returned 500.
+- **Repro (reviewer, in-process):** register Alice (user-1), keep her token, restart the API (tsx watch restarts on every save), register Bob (user-1 again), call /auth/me and /cart with Alice's old token → Bob's profile and cart.
+- **Cause:** user ids come from a counter that restarts at user-1 (apps/api/src/routes/auth.ts:6, :31); the JWT secret is fixed and tokens have no exp (BUG-015), so old tokens stay valid.
+- **Fix idea:** random ids (crypto.randomUUID); BUG-015 (expiry) would narrow it too.
+
+### BUG-034
+- **Found by:** review of #7 (BUG-002)
+- **Repro (reviewer, live server with the new CORS options):** DELETE /cart/:id or /favorites/:id with `Content-Type: application/json` and no body → 400 "Body cannot be empty when content-type is set to 'application/json'"; the same DELETE without Content-Type → 200. apps/web/src/lib/api.ts:22-23 always sets Content-Type, and api.delete sends no body. The line stays in the cart and the persona stays favorited; BUG-031 makes the failure silent.
+- **Fix idea:** set Content-Type only when there is a body.
