@@ -5,3 +5,8 @@ dist/
 .env
 .env.local
 .vite/
+
+.stryker-tmp/
+reports/
+playwright-report/
+test-results/
