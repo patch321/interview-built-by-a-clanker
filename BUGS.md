@@ -100,6 +100,7 @@ Reported, not counted as bugs. -->
 - apps/api/src/routes/auth.login.test.ts:36 the login test parses the response through the shared user schema, which drops extra keys, so it would not catch a password hash added to the response; the handler builds the user explicitly today (from review of #14)
 - package.json lint: only @acme/shared has a lint task (its tsc build); apps/api and apps/web have no lint script, so `pnpm lint` checks nothing in either app (from the test run on main at d50fda8)
 - apps/web/src/routes/cart.tsx:28 if a quantity PUT succeeds but both refetch attempts fail, the line shows the old quantity and the next plus sends a stale value; `setQueryData` from the PUT response would close it; bad-network only (from review of #21)
+- apps/web/src/routes/cart.tsx:28 two surviving mutants (the invalidate key `["cart"]` replaced by `{}` or `[]`): invalidating every query still refreshes the cart, so no test can tell; harmless (from checkpoint at 243ca6f)
 
 ## Notes per bug
 
