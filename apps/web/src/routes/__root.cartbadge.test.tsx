@@ -30,7 +30,7 @@ describe("root layout cart badge (BUG-024)", () => {
     const get = vi.mocked(api.get);
     get.mockResolvedValue(cartOf(1, 2));
     const client = new QueryClient();
-    const RootLayout = (Route as unknown as { options: { component: () => JSX.Element } })
+    const RootLayout = (Route as unknown as { options: { component: () => React.JSX.Element } })
       .options.component;
 
     render(
