@@ -70,8 +70,10 @@ describe("persona page favorite toggle (BUG-021)", () => {
 
   it("DELETEs /favorites/:id when already favorited", async () => {
     setup(["p-001"]);
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith("/favorites"));
-    await new Promise((r) => setTimeout(r, 50));
+    await screen.findByText("Add to Cart");
+    await waitFor(() =>
+      expect(document.querySelector('svg[fill="currentColor"]')).not.toBeNull(),
+    );
     await clickHeart();
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/favorites/p-001"));
     expect(api.post).not.toHaveBeenCalled();
